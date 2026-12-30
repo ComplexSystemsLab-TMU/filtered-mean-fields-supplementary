@@ -1,0 +1,2772 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplementary Interactive Material | Filtered Mean Fields in Resonant Oscillator Networks (Y. Jamali)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Typography: Inter, JetBrains Mono (EN), Vazirmatn (FA) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        en: ['Inter', 'system-ui', 'sans-serif'],
+                        fa: ['Vazirmatn', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        sci: {
+                            bg: '#050811',
+                            panel: '#0b1120',
+                            card: '#0f172a',
+                            border: '#1e293b',
+                            cyan: '#22d3ee',
+                            amber: '#f59e0b',
+                            emerald: '#10b981',
+                            rose: '#f43f5e',
+                            violet: '#8b5cf6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root { --font-active: 'Inter', system-ui, sans-serif; }
+        html[dir="rtl"] { --font-active: 'Vazirmatn', system-ui, sans-serif; }
+        body {
+            font-family: var(--font-active);
+            background-color: #050811;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Scientific range sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus { outline: none; }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 5px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 15px;
+            width: 15px;
+            border-radius: 50%;
+            background: #22d3ee;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(34, 211, 238, 0.55);
+            border: 2px solid #050811;
+            transition: transform 0.12s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+        .sci-panel {
+            background: linear-gradient(180deg, rgba(11, 17, 32, 0.96) 0%, rgba(7, 11, 22, 0.98) 100%);
+            border: 1px solid rgba(30, 41, 59, 0.92);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .math-box {
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #050811; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+        <div id="toastContent" class="px-4 py-2 rounded-xl text-xs font-medium bg-cyan-950/95 text-cyan-200 border border-cyan-500/40 shadow-xl backdrop-blur-md whitespace-nowrap"></div>
+    </div>
+
+    <!-- Top Academic Header -->
+    <header class="sticky top-0 z-40 border-b border-sci-border bg-[#060a14]/95 backdrop-blur-md">
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/20">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" stroke-dasharray="3 2"></circle>
+                        <circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
+                        <path stroke-linecap="round" d="M12 3v3m0 12v3M3 12h3m12 0h3"></path>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[9px] sm:text-[10px] font-mono-num uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30" data-i18n="badgeSuppl">Supplementary Material</span>
+                    </div>
+                    <h1 class="text-xs sm:text-base font-bold text-white truncate" data-i18n="appTitle">Filtered Inhibitory Mean-Field Oscillators</h1>
+                </div>
+            </div>
+
+            <!-- Live Readouts & Language Switcher -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden md:flex items-center gap-2.5 px-3 py-1 rounded-lg bg-slate-900/90 border border-sci-border text-xs">
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400">R₁:</span>
+                        <span id="hdrOrderR1" class="font-mono-num font-bold text-cyan-400">1.000</span>
+                    </div>
+                    <span class="text-slate-700">|</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400">R₂:</span>
+                        <span id="hdrOrderR2" class="font-mono-num font-bold text-amber-400">0.000</span>
+                    </div>
+                    <span class="text-slate-700">|</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400">Δφ:</span>
+                        <span id="hdrPhaseLag" class="font-mono-num font-bold text-cyan-300">0.00</span>
+                    </div>
+                    <span class="text-slate-700">|</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400">λ⊥:</span>
+                        <span id="hdrLambda" class="font-mono-num font-bold text-emerald-400">-0.00</span>
+                    </div>
+                    <span class="text-slate-700">|</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400" data-i18n="lblErrShort">Err:</span>
+                        <span id="hdrError" class="font-mono-num font-bold text-violet-400">0.000</span>
+                    </div>
+                    <span class="text-slate-700">|</span>
+                    <div class="flex items-center gap-1">
+                        <span class="text-slate-400">t:</span>
+                        <span id="hdrTime" class="font-mono-num text-slate-200">0.0s</span>
+                    </div>
+                </div>
+
+                <!-- Simulation Speed Control (0.5x / 1x / 2x) -->
+                <div class="hidden sm:flex items-center rounded-lg bg-slate-900 border border-sci-border p-0.5 text-[10px] font-mono-num">
+                    <button data-speed="0.5" class="speed-btn px-1.5 py-1 rounded text-slate-400 hover:text-slate-200 cursor-pointer">0.5×</button>
+                    <button data-speed="1" class="speed-btn px-1.5 py-1 rounded bg-cyan-500/25 text-cyan-200 font-bold cursor-pointer">1×</button>
+                    <button data-speed="2" class="speed-btn px-1.5 py-1 rounded text-slate-400 hover:text-slate-200 cursor-pointer">2×</button>
+                </div>
+
+                <!-- Presentation Mode Toggle -->
+                <button id="btnPresentMode" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer" title="Toggle Presentation Mode">
+                    <span class="hidden sm:inline" data-i18n="btnPresent">Present</span>
+                    <span>⛶</span>
+                </button>
+
+                <!-- Bilingual Help & Key Paper Tests Modal Trigger -->
+                <button id="btnHelpModal" data-i18n-title="tipHelp" title="Open Quick Guide & 5 Key Paper Tests" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 transition cursor-pointer">
+                    <span data-i18n="btnHelp">? Help</span>
+                </button>
+
+                <!-- Language Switcher -->
+                <button id="langToggleBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition cursor-pointer">
+                    <span id="langToggleLabel">فارسی (FA)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Sticky Compact Action Bar -->
+        <div class="lg:hidden border-t border-sci-border bg-[#060a14]/98 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+            <button id="mobPlayPause" class="px-2.5 py-1.5 rounded-lg font-semibold bg-cyan-500 text-slate-950 shrink-0 cursor-pointer">
+                <span id="mobPlayIcon">⏸</span> <span id="mobPlayText" data-i18n="btnPause">Pause</span>
+            </button>
+            <button id="mobResetSync" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-800 text-slate-200 border border-slate-700 shrink-0 cursor-pointer" data-i18n="btnSyncShort">↺ Sync</button>
+            <button id="mobShock" class="px-2.5 py-1.5 rounded-lg font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0 cursor-pointer" data-i18n="btnShockShort">⚡ Shock</button>
+            <button id="mobSplit" class="px-2.5 py-1.5 rounded-lg font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0 cursor-pointer" data-i18n="btnSplitShort">±π/2 Split</button>
+            <button id="mobToggleDrawer" class="px-2.5 py-1.5 rounded-lg font-semibold bg-slate-900 text-cyan-300 border border-cyan-500/40 shrink-0 cursor-pointer" data-i18n="btnParamsDrawer">⚙ Params</button>
+            <div class="flex items-center gap-2 ms-auto text-[10px] font-mono-num shrink-0 ps-2">
+                <span class="text-cyan-400">R₁:<strong id="mobR1">1.00</strong></span>
+                <span class="text-amber-400">R₂:<strong id="mobR2">0.00</strong></span>
+                <span class="text-emerald-400">λ:<strong id="mobLambda">0.00</strong></span>
+                <span class="text-violet-400">E:<strong id="mobErr">0.00</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Grid: Sticky Sidebar + Main Workspace -->
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Sticky Desktop / Collapsible Mobile Sidebar -->
+        <aside id="controlsDrawer" class="hidden lg:block lg:col-span-3 space-y-3 lg:sticky lg:top-[70px] max-h-[calc(100vh-88px)] overflow-y-auto pr-0.5">
+
+            <!-- Primary Simulation Controls -->
+            <div class="sci-panel rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold text-white uppercase tracking-wider" data-i18n="secControls">Simulation Controls</h2>
+                    <span id="regimeStatusPill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Cohesive Sync</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                    <button id="btnPlayPause" class="py-2 rounded-lg font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition cursor-pointer">
+                        <span id="playPauseIcon">⏸</span> <span id="playPauseText" data-i18n="btnPause">Pause</span>
+                    </button>
+                    <button id="btnStep" class="py-2 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer" data-i18n="btnStep">Step +Δt</button>
+                    <button id="btnResetSync" class="py-2 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 transition cursor-pointer" data-i18n="btnResetSync">↺ Reset to Sync</button>
+                    <button id="btnResetRand" class="py-2 rounded-lg font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer" data-i18n="btnResetRand">⇄ Reset Random</button>
+                    <button id="btnShock" class="py-2 rounded-lg font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition cursor-pointer" data-i18n="btnShock">⚡ Inject Shock</button>
+                    <button id="btnTwoCluster" class="py-2 rounded-lg font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 transition cursor-pointer" data-i18n="btnTwoCluster">Split: ±π/2 Kick</button>
+                </div>
+                <button id="btnResetDefaults" class="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition cursor-pointer" data-i18n="btnResetDefaults">↺ Reset All Parameters to Default</button>
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <label for="selectShockCount" class="text-[10px] text-slate-400" data-i18n="lblShockTarget">Shock Target:</label>
+                    <select id="selectShockCount" class="rounded-lg bg-slate-950 border border-slate-700 text-amber-300 text-[10px] px-2 py-1 focus:outline-none focus:border-amber-400">
+                        <option value="1" data-i18n="optShock1">1 random node</option>
+                        <option value="5" data-i18n="optShock5">5 random nodes</option>
+                        <option value="10" data-i18n="optShock10">10 random nodes</option>
+                        <option value="half" data-i18n="optShockHalf">50% of nodes</option>
+                        <option value="all" data-i18n="optShockAll">All nodes (100%)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Categorized Presets -->
+            <div class="sci-panel rounded-xl p-3.5 space-y-2">
+                <h2 class="text-xs font-bold text-white uppercase tracking-wider" data-i18n="secPresets">Categorized Presets</h2>
+                <select id="presetSelect" class="w-full rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-xs px-2.5 py-2 focus:outline-none focus:border-cyan-400">
+                    <option value="" data-i18n="optChoosePreset">— Select a Paper Regime —</option>
+                    <optgroup label="Base Regimes">
+                        <option value="base_sync">Cohesive Sync (τ=1.10s, low σ)</option>
+                        <option value="base_golden">Golden Balance (τ=1.10s, σ=0.08)</option>
+                        <option value="base_fast">Fast Filter (τ=0.20s)</option>
+                        <option value="base_slow">Slow Filter (τ=2.50s)</option>
+                    </optgroup>
+                    <optgroup label="Key Paper Experiments">
+                        <option value="exp_split">Two-Cluster Splitting Test (τ=0.15s)</option>
+                        <option value="exp_pred">Predictability Paradox (τ=1.80s)</option>
+                        <option value="exp_noise">High Noise Survival (σ=0.65)</option>
+                    </optgroup>
+                    <optgroup label="Figure Configs">
+                        <option value="fig2">Fig. 2 — Moderate Noise Balance</option>
+                        <option value="fig3">Fig. 3 — Strong Antiphase Lock</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <!-- Model Parameters Sliders -->
+            <div class="sci-panel rounded-xl p-3.5 space-y-3 text-xs">
+                <h2 class="text-xs font-bold text-white uppercase tracking-wider" data-i18n="secParams">Model Parameters</h2>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between">
+                        <label for="sliderJ" data-i18n-title="tipParamJ" title="Coupling strength: J < 0 is inhibitory, J > 0 is excitatory" class="text-slate-300 cursor-help" data-i18n="paramJ">Coupling Strength (J)</label>
+                        <span id="valJ" class="font-mono-num text-rose-400 font-bold">-1.50</span>
+                    </div>
+                    <input id="sliderJ" type="range" min="-3.5" max="2.5" step="0.05" value="-1.5">
+                    <div class="flex justify-between text-[9px] text-slate-500">
+                        <span data-i18n="lblInhib">Inhibitory (&lt;0)</span>
+                        <span data-i18n="lblExcit">Excitatory (&gt;0)</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between">
+                        <label for="sliderTau" data-i18n-title="tipParamTau" title="Low-pass filter time constant τ: small = sharp/fast, large = smooth/slow" class="text-slate-300 cursor-help" data-i18n="paramTau">Filter Constant (τ)</label>
+                        <span id="valTau" class="font-mono-num text-emerald-400 font-bold">1.10 s</span>
+                    </div>
+                    <input id="sliderTau" type="range" min="0.05" max="3.5" step="0.05" value="1.10">
+                    <div class="flex justify-between text-[9px] text-slate-500">
+                        <span data-i18n="lblSharp">Sharp</span>
+                        <span data-i18n="lblSmooth">Smooth</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between">
+                        <label for="sliderH2" data-i18n-title="tipParamH2" title="Weight of 2nd harmonic driving two-cluster antiphase locking" class="text-slate-300 cursor-help" data-i18n="paramH2">2nd Harmonic Weight (h₂)</label>
+                        <span id="valH2" class="font-mono-num text-amber-400 font-bold">1.20</span>
+                    </div>
+                    <input id="sliderH2" type="range" min="0" max="2.5" step="0.05" value="1.20">
+                    <div class="flex justify-between text-[9px] text-slate-500">
+                        <span data-i18n="lblH2Low">Pure n=1</span>
+                        <span data-i18n="lblH2High">Antiphase Lock</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between">
+                        <label for="sliderNoise" data-i18n-title="tipParamNoise" title="Additive Wiener noise intensity σ" class="text-slate-300 cursor-help" data-i18n="paramNoise">Noise Intensity (σ)</label>
+                        <span id="valNoise" class="font-mono-num text-cyan-400 font-bold">0.08</span>
+                    </div>
+                    <input id="sliderNoise" type="range" min="0" max="1.5" step="0.02" value="0.08">
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between">
+                        <label for="sliderRho" data-i18n-title="tipParamRho" title="Pairwise noise correlation ρ (0 = independent, 1 = common noise across all units; Sec. 5.1)" class="text-slate-300 cursor-help" data-i18n="paramRho">Noise Correlation (ρ)</label>
+                        <span id="valRho" class="font-mono-num text-sky-400 font-bold">0.00</span>
+                    </div>
+                    <input id="sliderRho" type="range" min="0" max="1" step="0.05" value="0.00">
+                    <div class="flex justify-between text-[9px] text-slate-500">
+                        <span data-i18n="lblRhoIndep">Independent (0)</span>
+                        <span data-i18n="lblRhoCommon">Common (1)</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between items-center">
+                        <label for="sliderOmega0" data-i18n-title="tipParamOmega0" title="Intrinsic base angular frequency ω₀ of the oscillators" class="text-slate-300 cursor-help" data-i18n="paramOmega0">Base Frequency (ω₀)</label>
+                        <div class="flex items-center gap-1">
+                            <button data-omega="1.0" class="omega-preset-btn px-1.5 py-0.5 rounded text-[9px] cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-300">0.5×</button>
+                            <button data-omega="2.0" class="omega-preset-btn px-1.5 py-0.5 rounded text-[9px] cursor-pointer bg-cyan-500/25 text-cyan-200 font-bold">1×</button>
+                            <button data-omega="4.0" class="omega-preset-btn px-1.5 py-0.5 rounded text-[9px] cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-300">2×</button>
+                            <span id="valOmega0" class="font-mono-num text-cyan-300 font-bold ms-1">2.00</span>
+                        </div>
+                    </div>
+                    <input id="sliderOmega0" type="range" min="0.5" max="6.0" step="0.1" value="2.0">
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between items-center">
+                        <label for="sliderDeltaOmega" data-i18n-title="tipParamDeltaOmega" title="Spread Δω of intrinsic frequencies around ω₀" class="text-slate-300 cursor-help" data-i18n="paramDeltaOmega">Freq. Heterogeneity (Δω)</label>
+                        <span id="valDeltaOmega" class="font-mono-num text-violet-300 font-bold">0.10</span>
+                    </div>
+                    <input id="sliderDeltaOmega" type="range" min="0" max="1.2" step="0.02" value="0.10">
+                    <select id="selectFreqDist" class="w-full mt-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-[10px] px-2 py-1 focus:outline-none focus:border-violet-400">
+                        <option value="uniform" data-i18n="distUniform">Uniform</option>
+                        <option value="gaussian" data-i18n="distGaussian">Gaussian</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="flex justify-between">
+                        <label for="sliderShock" data-i18n-title="tipParamShock" title="Phase displacement Δθ applied on Shock or Split kick" class="text-slate-300 cursor-help" data-i18n="paramShock">Shock Strength (Δθ)</label>
+                        <span id="valShock" class="font-mono-num text-amber-300 font-bold">1.57 rad</span>
+                    </div>
+                    <input id="sliderShock" type="range" min="0.2" max="3.14" step="0.05" value="1.57">
+                </div>
+            </div>
+
+            <!-- Collapsible Reproducibility & Researcher Tools Drawer -->
+            <div class="sci-panel rounded-xl p-3.5 space-y-2.5 text-xs">
+                <button id="btnToggleRepro" class="w-full flex items-center justify-between text-xs font-bold text-white uppercase tracking-wider cursor-pointer">
+                    <span data-i18n="secRepro">Reproducibility &amp; Tools</span>
+                    <span id="reproChevron">▾</span>
+                </button>
+                <div id="reproBody" class="hidden space-y-2.5 pt-2 border-t border-sci-border/60">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="inputSeed" class="text-[11px] text-slate-400" data-i18n="lblSeed">RNG Seed (Mulberry32)</label>
+                        <label class="flex items-center gap-1 text-[10px] text-slate-300 cursor-pointer">
+                            <input id="chkLockSeed" type="checkbox" class="accent-cyan-400">
+                            <span data-i18n="lblLock">Lock</span>
+                        </label>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input id="inputSeed" type="number" value="42026" class="flex-1 min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 font-mono-num text-[11px] text-cyan-300">
+                        <button id="btnRandSeed" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] cursor-pointer">🎲</button>
+                    </div>
+
+                    <button id="btnRunEnsemble" class="w-full py-2 rounded-lg font-semibold text-[11px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 cursor-pointer" data-i18n="btnRunEns">Run M=20 Ensemble (Fast vs Slow)</button>
+
+                    <div id="ensResultBox" class="hidden rounded-lg bg-slate-950/90 border border-sci-border p-2.5 space-y-2 text-[10px]">
+                        <div class="flex justify-between">
+                            <span class="text-rose-300">Fast (τ=0.20s)</span>
+                            <span id="ensFastText" class="font-mono-num text-rose-200">—</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div id="ensFastBar" class="h-full bg-rose-500" style="width:0%"></div></div>
+                        <div class="flex justify-between">
+                            <span class="text-emerald-300">Slow (τ=2.50s)</span>
+                            <span id="ensSlowText" class="font-mono-num text-emerald-200">—</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden"><div id="ensSlowBar" class="h-full bg-emerald-500" style="width:0%"></div></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                        <button id="btnExportCSV" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">Export CSV</button>
+                        <button id="btnExportJSON" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">Export JSON</button>
+                        <button id="btnCopyConfig" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">Copy Config</button>
+                        <button id="btnExportSVG" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">Export SVG</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main id="mainWorkspace" class="lg:col-span-9 space-y-4 min-w-0">
+
+            <!-- Auto-Play Scenarios Bar -->
+            <div class="sci-panel rounded-xl px-3 py-2 flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="font-bold text-slate-300" data-i18n="lblAutoScenarios">Auto-Play:</span>
+                <button id="btnScenA" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold cursor-pointer" data-i18n="scenA">▶ A. Split Test</button>
+                <button id="btnScenB" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-semibold cursor-pointer" data-i18n="scenB">▶ B. τ Sweep</button>
+                <button id="btnScenC" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-semibold cursor-pointer" data-i18n="scenC">▶ C. Survival Race</button>
+                <button id="btnStopScenario" class="hidden ms-auto px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 font-semibold cursor-pointer" data-i18n="btnStopScen">■ Stop Scenario</button>
+            </div>
+
+            <!-- Active Scenario Progress Banner -->
+            <div id="scenBanner" class="hidden sci-panel rounded-xl px-4 py-2.5 border-s-4 border-s-cyan-400 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span id="scenNarration" class="text-cyan-200 font-medium"></span>
+                    <span id="scenPct" class="font-mono-num text-cyan-400 font-bold">0%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="scenProgressBar" class="h-full bg-cyan-400 transition-all duration-100" style="width:0%"></div>
+                </div>
+            </div>
+
+            <!-- Scientific Tabs Bar -->
+            <div class="flex items-center gap-1 border-b border-sci-border overflow-x-auto no-scrollbar text-xs">
+                <button data-tab="tab1" class="tab-btn active px-3.5 py-2 border-b-2 border-cyan-400 text-cyan-300 font-semibold whitespace-nowrap cursor-pointer" data-i18n="tab1">1. Harmonics &amp; Phase Circle</button>
+                <button data-tab="tab2" class="tab-btn px-3.5 py-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-semibold whitespace-nowrap cursor-pointer" data-i18n="tab2">2. Predictability Paradox</button>
+                <button data-tab="tab3" class="tab-btn px-3.5 py-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-semibold whitespace-nowrap cursor-pointer" data-i18n="tab3">3. Noise &amp; Survival Race</button>
+                <button data-tab="tab4" class="tab-btn px-3.5 py-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 font-semibold whitespace-nowrap cursor-pointer" data-i18n="tab4">4. Model &amp; Equations</button>
+            </div>
+
+            <!-- TAB 1: Harmonics & Live Phase Circle -->
+            <div id="tab-tab1" class="tab-content space-y-4">
+                <div class="sci-panel rounded-xl px-4 py-2.5 border-s-4 border-s-cyan-400 text-[11px] flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <strong class="text-cyan-300" data-i18n="claimLbl">Claim:</strong>
+                    <span class="text-slate-300" data-i18n="c1Text">Fast inhibitory filtering amplifies 2nd-harmonic splitting → Click Split ±π/2 (or Scenario A) → Expect R₁ → 0 and R₂ → 1.</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-5 sci-panel rounded-xl p-4 flex flex-col">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-1.5">
+                            <div>
+                                <h3 class="text-sm font-bold text-white" data-i18n="plotCircleTitle">Live Phase Circle (Direct Manipulation)</h3>
+                                <p class="text-[11px] text-slate-400" data-i18n="plotCircleSub">Cyan half (A) vs Amber half (B) · N = 40</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <!-- Circle / Boat Crew View Toggle -->
+                                <div class="flex items-center rounded-lg bg-slate-900 border border-sci-border p-0.5 text-[10px]">
+                                    <button id="btnViewCircle" class="px-2 py-0.5 rounded-md font-semibold bg-cyan-500/25 text-cyan-200 cursor-pointer" data-i18n="viewCircle">Circle</button>
+                                    <button id="btnViewBoat" class="px-2 py-0.5 rounded-md font-semibold text-slate-400 hover:text-slate-200 cursor-pointer" data-i18n="viewBoat">Boat</button>
+                                </div>
+                                <!-- Audio Sonification Dropdown Menu -->
+                                <div class="relative">
+                                    <button id="btnAudioToggle" class="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-sci-border transition cursor-pointer">
+                                        <span id="audioIcon">🔇</span>
+                                        <span id="audioModeLabel" data-i18n="audioOffShort">Off</span>
+                                        <span class="text-[9px] text-slate-400">▾</span>
+                                    </button>
+                                    <div id="audioMenu" class="hidden absolute end-0 mt-1 w-56 rounded-xl bg-slate-950/98 border border-slate-700 shadow-2xl p-1 z-30 space-y-0.5 text-[11px]">
+                                        <button data-audio="off" data-i18n-title="tipAudioOff" title="Disable all audio output" class="audio-opt w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 cursor-pointer" data-i18n="audioOptOff">🔇 Off</button>
+                                        <button data-audio="clap" data-i18n-title="tipAudioClap" title="Each oscillator claps when crossing 0 rad: scattered like rain when disordered, unified clap when synced" class="audio-opt w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-orange-300 cursor-pointer" data-i18n="audioOptClap">👏 Crowd Clap (Raw)</button>
+                                        <button data-audio="clapEcho" data-i18n-title="tipAudioClapEcho" title="Crowd clapping passed through a low-pass filter (τ) and hall echo delay (Δφ)" class="audio-opt w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-lime-300 cursor-pointer" data-i18n="audioOptClapEcho">🏛️ Hall Echo Clap (Filtered)</button>
+                                        <button data-audio="dual" data-i18n-title="tipAudioDual" title="Plays a sharp click for Raw M(t) and a soft low drum for Filtered F(t) so you can hear the phase lag Δφ" class="audio-opt w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-sky-300 cursor-pointer" data-i18n="audioOptDual">⚖️ Raw vs Filtered Lag</button>
+                                        <button data-audio="sum" data-i18n-title="tipAudioSum" title="Sums the actual sine waves of all oscillators with their live phase differences: (1/N) Σ sin(θᵢ)" class="audio-opt w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-teal-300 cursor-pointer" data-i18n="audioOptSum">🎛️ All Nodes Sum (Σ sin θᵢ)</button>
+                                        <button data-audio="sumFilt" data-i18n-title="tipAudioSumFilt" title="Passes the live sum of all oscillators through the same low-pass filter (τ) and phase delay (Δφ)" class="audio-opt w-full text-start px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-indigo-300 cursor-pointer" data-i18n="audioOptSumFilt">🎧 Filtered Sum (with Lag)</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full aspect-square max-h-[280px] mx-auto my-1">
+                            <canvas id="canvasCircle" class="cursor-grab active:cursor-grabbing"></canvas>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 pt-1.5 border-t border-sci-border/60">
+                            <div class="flex items-center gap-3">
+                                <span class="flex items-center gap-1"><span class="w-3 border-t-2 border-dashed border-amber-400 inline-block"></span><span data-i18n="legRaw">Raw M(t)</span></span>
+                                <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-cyan-400 inline-block"></span><span data-i18n="legFilt">Filtered F(t)</span></span>
+                            </div>
+                            <span class="font-mono-num text-cyan-300">Δφ: <span id="lblPhaseLagInline">0.00 rad</span></span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-1 text-center" data-i18n="circleHint">Drag any dot to move · Click empty ring for localized shock · Double-click to Reset Sync</p>
+                    </div>
+
+                    <!-- Right Column: Force Decomposition + 4-Harmonic Spectrum + R1/R2 Timeline -->
+                    <div class="md:col-span-7 flex flex-col gap-4">
+                        <!-- Instantaneous Force Decomposition & 4-Harmonic Spectrum -->
+                        <div class="sci-panel rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs sm:text-sm font-bold text-white" data-i18n="forceTitle">Instantaneous Force Decomposition</h3>
+                                <div class="flex items-center gap-3 text-[10px] font-mono-num">
+                                    <span class="text-cyan-300">n=1: <strong id="forcePct1">0%</strong></span>
+                                    <span class="text-amber-300">n=2: <strong id="forcePct2">0%</strong></span>
+                                    <span class="text-rose-300">σ: <strong id="forcePctNoise">0%</strong></span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden flex">
+                                <div id="forceBar1" class="h-full bg-cyan-400 transition-all duration-100" style="width: 34%"></div>
+                                <div id="forceBar2" class="h-full bg-amber-400 transition-all duration-100" style="width: 33%"></div>
+                                <div id="forceBarNoise" class="h-full bg-rose-500 transition-all duration-100" style="width: 33%"></div>
+                            </div>
+                            <!-- 4-Harmonic Spectrum (R1–R4) -->
+                            <div class="grid grid-cols-4 gap-2 pt-1">
+                                <div class="bg-slate-900/70 rounded-lg p-1.5 text-center border border-sci-border/60">
+                                    <div class="flex justify-between text-[10px] px-0.5"><span class="text-slate-400">R₁</span><span id="specR1Val" class="font-mono-num text-cyan-300">1.00</span></div>
+                                    <div class="w-full h-1 bg-slate-800 rounded-full mt-1 overflow-hidden"><div id="specR1Bar" class="h-full bg-cyan-400" style="width:100%"></div></div>
+                                </div>
+                                <div class="bg-slate-900/70 rounded-lg p-1.5 text-center border border-sci-border/60">
+                                    <div class="flex justify-between text-[10px] px-0.5"><span class="text-slate-400">R₂</span><span id="specR2Val" class="font-mono-num text-amber-300">0.00</span></div>
+                                    <div class="w-full h-1 bg-slate-800 rounded-full mt-1 overflow-hidden"><div id="specR2Bar" class="h-full bg-amber-400" style="width:0%"></div></div>
+                                </div>
+                                <div class="bg-slate-900/70 rounded-lg p-1.5 text-center border border-sci-border/60">
+                                    <div class="flex justify-between text-[10px] px-0.5"><span class="text-slate-400">R₃</span><span id="specR3Val" class="font-mono-num text-emerald-300">0.00</span></div>
+                                    <div class="w-full h-1 bg-slate-800 rounded-full mt-1 overflow-hidden"><div id="specR3Bar" class="h-full bg-emerald-400" style="width:0%"></div></div>
+                                </div>
+                                <div class="bg-slate-900/70 rounded-lg p-1.5 text-center border border-sci-border/60">
+                                    <div class="flex justify-between text-[10px] px-0.5"><span class="text-slate-400">R₄</span><span id="specR4Val" class="font-mono-num text-violet-300">0.00</span></div>
+                                    <div class="w-full h-1 bg-slate-800 rounded-full mt-1 overflow-hidden"><div id="specR4Bar" class="h-full bg-violet-400" style="width:0%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live R1 / R2 Timeline with Event Markers -->
+                        <div class="sci-panel rounded-xl p-4 flex-1 flex flex-col">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <div>
+                                    <h3 class="text-sm font-bold text-white" data-i18n="plotR12Title">Order Parameters R₁(t) & R₂(t) Timeline</h3>
+                                    <p class="text-[11px] text-slate-400" data-i18n="plotR12Sub">Vertical dashed markers indicate shock / split kick events</p>
+                                </div>
+                                <div class="flex items-center gap-3 text-[10px]">
+                                    <span class="flex items-center gap-1 text-cyan-300"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span>R₁ (Sync)</span>
+                                    <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span>R₂ (2-Cluster)</span>
+                                </div>
+                            </div>
+                            <div class="relative w-full h-[145px] flex-1">
+                                <canvas id="canvasR12Timeline"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytic λ⊥(τ) Stability Curve with live moving dot -->
+                <div class="sci-panel rounded-xl p-4 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-bold text-white" data-i18n="plotLambdaTitle">Transverse Stability Curve λ⊥(τ)</h3>
+                            <p class="text-[10px] sm:text-[11px] text-slate-400" data-i18n="plotLambdaSub">Below zero (emerald zone) = cohesive stability; live dot tracks current τ</p>
+                        </div>
+                        <span class="text-[10px] font-mono-num text-emerald-300" data-i18n="lblGoldenDip">Golden Balance τ ≈ 1.10s</span>
+                    </div>
+                    <div class="relative w-full h-[120px]">
+                        <canvas id="canvasLambdaCurve"></canvas>
+                    </div>
+                </div>
+
+                <!-- Live Dynamical Note Banner -->
+                <div class="sci-panel rounded-xl p-3.5 border-s-4 border-s-emerald-400">
+                    <h4 class="text-xs font-bold text-emerald-300 mb-0.5" data-i18n="noteLiveTitle">Live Dynamical Interpretation</h4>
+                    <p id="liveNoteText" class="text-xs leading-6 text-slate-300"></p>
+                </div>
+            </div>
+
+            <!-- TAB 2: Predictability Paradox -->
+            <div id="tab-tab2" class="tab-content hidden space-y-4">
+                <div class="sci-panel rounded-xl px-4 py-2.5 border-s-4 border-s-amber-400 text-[11px] flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <strong class="text-amber-300" data-i18n="claimLbl">Claim:</strong>
+                    <span class="text-slate-300" data-i18n="c2Text">Low-pass filtering smooths sharp fluctuations for lower variance → Sweep τ from 0.1s to 2.5s (or Scenario B) → Expect smoother F(t) waveform and rising phase lag/static-closure error.</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sci-panel rounded-xl p-4">
+                        <span class="text-[11px] text-slate-400 block" data-i18n="metricPredErr">Prediction Error (1-step MSE)</span>
+                        <span id="metricMSE" class="text-xl font-mono-num font-bold text-cyan-400">0.000</span>
+                    </div>
+                    <div class="sci-panel rounded-xl p-4">
+                        <span class="text-[11px] text-slate-400 block" data-i18n="metricHFVar">High-Frequency Variance</span>
+                        <span id="metricVar" class="text-xl font-mono-num font-bold text-amber-400">0.000</span>
+                    </div>
+                    <div class="sci-panel rounded-xl p-4">
+                        <span class="text-[11px] text-slate-400 block" data-i18n="metricGlue">Coupling Stiffness / Glue</span>
+                        <span id="metricStiff" class="text-xl font-mono-num font-bold text-emerald-400">0%</span>
+                    </div>
+                </div>
+
+                <div class="sci-panel rounded-xl p-4 flex flex-col">
+                    <div class="mb-2">
+                        <h3 class="text-sm font-bold text-white" data-i18n="plotTimeTitle">Raw Mean Field M(t) vs. Filtered Mean Field F(t)</h3>
+                        <p class="text-[11px] text-slate-400" data-i18n="plotTimeSub">Static Closure comparison showing how filtering trades instantaneous tracking for smoothness</p>
+                    </div>
+                    <div class="relative w-full h-[250px]">
+                        <canvas id="canvasTimeSeries"></canvas>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-sci-border/60 flex flex-wrap gap-4 text-[10px] text-slate-400">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span><span data-i18n="legRaw">Raw M(t)</span></span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-1 bg-cyan-400 inline-block rounded"></span><span data-i18n="legFilt">Filtered F(t)</span></span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-violet-400 inline-block border-t border-dashed"></span><span data-i18n="legErrCurve">Instant Error |M−F|</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Noise, Shocks & Survival Race -->
+            <div id="tab-tab3" class="tab-content hidden space-y-4">
+                <div class="sci-panel rounded-xl px-4 py-2.5 border-s-4 border-s-emerald-400 text-[11px] flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <strong class="text-emerald-300" data-i18n="claimLbl">Claim:</strong>
+                    <span class="text-slate-300" data-i18n="c3Text">Slow filtering delays desynchronization under noise/shocks → Run Scenario C (Survival Race) → Expect Slow τ=2.5s to stay cohesive longer than Fast τ=0.20s.</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Fast Filter Racer -->
+                    <div class="sci-panel rounded-xl p-4 border-t-2 border-t-rose-500">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold text-rose-300" data-i18n="raceFastTitle">Fast Filter (τ = 0.20 s)</h3>
+                                <p class="text-[10px] text-slate-400" data-i18n="raceFastSub">Prone to abrupt two-cluster fracture</p>
+                            </div>
+                            <div class="text-end font-mono-num text-[11px]">
+                                <div class="text-cyan-300">R₁ = <strong id="raceRFast">1.00</strong></div>
+                                <div class="text-amber-300">R₂ = <strong id="raceR2Fast">0.00</strong></div>
+                                <div id="survTimeFast" class="text-rose-400 font-bold text-[10px]">Active</div>
+                            </div>
+                        </div>
+                        <div class="relative w-full aspect-square max-h-[210px] mx-auto">
+                            <canvas id="canvasRaceFast"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Slow Filter Racer -->
+                    <div class="sci-panel rounded-xl p-4 border-t-2 border-t-emerald-500">
+                        <div class="flex justify-between items-center mb-2">
+                            <div>
+                                <h3 class="text-xs font-bold text-emerald-300" data-i18n="raceSlowTitle">Slow Filter (τ = 2.50 s)</h3>
+                                <p class="text-[10px] text-slate-400" data-i18n="raceSlowSub">Degrades gradually, resists splitting</p>
+                            </div>
+                            <div class="text-end font-mono-num text-[11px]">
+                                <div class="text-cyan-300">R₁ = <strong id="raceRSlow">1.00</strong></div>
+                                <div class="text-amber-300">R₂ = <strong id="raceR2Slow">0.00</strong></div>
+                                <div id="survTimeSlow" class="text-emerald-400 font-bold text-[10px]">Active</div>
+                            </div>
+                        </div>
+                        <div class="relative w-full aspect-square max-h-[210px] mx-auto">
+                            <canvas id="canvasRaceSlow"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Survival Comparison Bar -->
+                <div class="sci-panel rounded-xl p-4 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-white" data-i18n="plotSurvTitle">Order Parameter R₁(t) Race: Fast (τ=0.20) vs. Slow (τ=2.50)</h3>
+                        <button id="btnResetRace" class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer" data-i18n="btnRestartRace">Restart Race from Sync</button>
+                    </div>
+                    <div class="relative w-full h-[180px]">
+                        <canvas id="canvasSurvival"></canvas>
+                    </div>
+                </div>
+
+                <!-- Clickable Phase Map (τ vs. Noise σ) -->
+                <div class="sci-panel rounded-xl p-4 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-white" data-i18n="plotPhaseMapTitle">Clickable Phase Map (τ vs. Noise σ)</h3>
+                            <p class="text-[11px] text-slate-400" data-i18n="plotPhaseMapSub">Click any point to jump directly to those parameter values</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-[10px] text-slate-400">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/70 inline-block"></span><span data-i18n="mapCoh">Cohesive</span></span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500/70 inline-block"></span><span data-i18n="mapSplit">2-Cluster</span></span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/70 inline-block"></span><span data-i18n="mapDis">Disordered</span></span>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-[175px]">
+                        <canvas id="canvasPhaseMap" class="cursor-crosshair"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Model & Equations -->
+            <div id="tab-tab4" class="tab-content hidden space-y-4">
+                <div class="sci-panel rounded-xl px-4 py-2.5 border-s-4 border-s-violet-400 text-[11px] flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <strong class="text-violet-300" data-i18n="claimLbl">Paper Claim:</strong>
+                    <span class="text-slate-300" data-i18n="c4Text">Comparison of the paper's full 4D resonant model (Sec. 2) with this real-time phase-reduced interactive surrogate.</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="sci-panel rounded-xl p-4 space-y-2.5">
+                        <h3 class="text-sm font-bold text-cyan-300" data-i18n="eqPaperTitle">Full 4D Resonant Model (Paper · Sec. 2)</h3>
+                        <p class="text-[11px] text-slate-400 leading-5" data-i18n="eqPaperDesc">Exact coupled resonant spiking units with slow local adaptation zᵢ, saturating nonlinearity yᵢ, filtered common field m(t), and correlated Ornstein–Uhlenbeck noise ηᵢ:</p>
+                        <div class="math-box bg-slate-950/90 border border-sci-border rounded-lg p-3 text-[11px] text-cyan-200 space-y-1.5 overflow-x-auto">
+                            <div>ẋᵢ = vᵢ , &nbsp; v̇ᵢ = −ω²xᵢ − c vᵢ + yᵢ</div>
+                            <div>τₛ żᵢ = −zᵢ + yᵢ , &nbsp; τₘ ṁ = −m + (1/N) Σ yᵢ</div>
+                            <div>yᵢ = tanh( k (u₀ − g zᵢ + c vᵢ + J m + ηᵢ) )</div>
+                            <div class="text-emerald-300 pt-1">λ⊥ = Σₙ≥₁ Cₙ , &nbsp; Cₙ = −2J Re( Hₙ yₙ · i n Ω / (1 + i n Ω τₘ) )</div>
+                        </div>
+                    </div>
+
+                    <div class="sci-panel rounded-xl p-4 space-y-2.5">
+                        <h3 class="text-sm font-bold text-amber-300" data-i18n="eqSurrTitle">Interactive Phase-Reduced Surrogate (This App)</h3>
+                        <p class="text-[11px] text-slate-400 leading-5" data-i18n="eqSurrDesc">Designed for 60 fps browser interaction and direct phase manipulation while preserving harmonic competition (n=1 vs. n=2), optimal τ ≈ 1.1 s, static closure lag, and correlated stochastic forcing:</p>
+                        <div class="math-box bg-slate-950/90 border border-sci-border rounded-lg p-3 text-[11px] text-amber-200 space-y-1.5 overflow-x-auto">
+                            <div>M(t) = (1/N) Σ e^(iθⱼ) , &nbsp; τ Ḟ = M(t) − F(t)</div>
+                            <div>θ̇ᵢ = ωᵢ − 0.2 aᵢ + J|F|sin(φ_F − θᵢ) + f₂(R₂, τ) + σ_eff ξᵢ(ρ)</div>
+                            <div>ξᵢ(ρ) = √ρ · η_common(t) + √(1 − ρ) · ξ_indep,ᵢ(t)</div>
+                            <div class="text-violet-300 pt-1">Rₙ(t) = |(1/N) Σ e^(i n θⱼ)| , &nbsp; Δφ = arg(M) − arg(F)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Academic Footer -->
+    <footer class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 mt-4 border-t border-sci-border/70 text-[11px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="text-center sm:text-start">
+            <span class="font-semibold text-slate-200">Filtered mean fields separate linear stability, static closure, and stochastic resilience in resonant oscillator networks</span>
+            <span class="mx-1.5 text-slate-600">·</span>
+            <span>Yousef Jamali (<a href="mailto:y.jamali@modares.ac.ir" class="text-cyan-400 hover:underline">y.jamali@modares.ac.ir</a>)</span>
+        </div>
+        <div class="text-center sm:text-end text-[10px] text-slate-500">
+            © 2026 Complex Systems Laboratory, Tarbiat Modares University (<a href="https://insilico.ir" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">insilico.ir</a>) · CC BY 4.0 / MIT
+        </div>
+    </footer>
+
+    <!-- Bilingual Help & Key Paper Tests Modal (Top-level child of body so it opens from any tab) -->
+    <div id="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="sci-panel rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-4 border border-cyan-500/40 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-sci-border pb-3">
+                <div>
+                    <h2 class="text-base font-bold text-white" data-i18n="helpTitle">Guide &amp; 6 Key Paper Tests</h2>
+                    <p class="text-[11px] text-slate-400" data-i18n="helpSub">Yousef Jamali · Complex Systems Laboratory, Tarbiat Modares University (insilico.ir)</p>
+                </div>
+                <button id="btnCloseHelp" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <p class="text-xs leading-6 text-slate-300" data-i18n="helpIntro">
+                Use the controls on the left or click directly on the phase circle (drag dots to move, click empty space for a localized shock, double-click to reset). Below are the 6 key experiments aligned with Sections 2–5 of the paper, followed by a detailed reference guide:
+            </p>
+
+            <!-- Quick 4-part UI Orientation -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] bg-slate-950/60 border border-sci-border rounded-xl p-3">
+                <div><strong class="text-cyan-300" data-i18n="uiTour1T">Left Sidebar:</strong> <span class="text-slate-400" data-i18n="uiTour1D">Sliders for J, τ, h₂, noise σ, correlation ρ, ω₀, Δω, presets &amp; shock target.</span></div>
+                <div><strong class="text-amber-300" data-i18n="uiTour2T">Phase Circle / Boat:</strong> <span class="text-slate-400" data-i18n="uiTour2D">Drag dots, click empty ring to shock, switch view or enable audio.</span></div>
+                <div><strong class="text-emerald-300" data-i18n="uiTour3T">Auto-Play Bar:</strong> <span class="text-slate-400" data-i18n="uiTour3D">Run A/B/C automated scenarios with live narration &amp; speed 0.5×–2×.</span></div>
+                <div><strong class="text-violet-300" data-i18n="uiTour4T">Tabs 1–4 &amp; Tools:</strong> <span class="text-slate-400" data-i18n="uiTour4D">Stability λ⊥(τ), Static Closure, Survival Race/Phase Map &amp; CSV/SVG export.</span></div>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+                <div class="bg-slate-900/80 border border-sci-border rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-rose-300" data-i18n="ht1Title">1. Two-Cluster Bistability (Sec. 4 · Fig. 3)</div>
+                        <div class="text-[11px] text-slate-400" data-i18n="ht1Desc">At fast τ and active h₂, a split kick locks cyan/amber clusters antiphase (R₁→0, R₂→1), mirroring the 14:16 bistable state.</div>
+                    </div>
+                    <button data-run-test="1" class="help-test-btn shrink-0 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 font-semibold cursor-pointer" data-i18n="btnRunTest">Run</button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-sci-border rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-emerald-300" data-i18n="ht2Title">2. Optimal Filter Time &amp; Harmonic Competition (Sec. 2.2 · Fig. 1)</div>
+                        <div class="text-[11px] text-slate-400" data-i18n="ht2Desc">At τ≈1.10s, λ⊥(τ) reaches its negative optimum (green zone), maximizing cohesive linear attraction.</div>
+                    </div>
+                    <button data-run-test="2" class="help-test-btn shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/40 font-semibold cursor-pointer" data-i18n="btnRunTest">Run</button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-sci-border rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-amber-300" data-i18n="ht3Title">3. Static Closure vs. Linear Attraction (Sec. 3.2 · Fig. 2)</div>
+                        <div class="text-[11px] text-slate-400" data-i18n="ht3Desc">Sweeping τ from 0.15s to 2.50s smooths F(t) while increasing phase lag Δφ and weakening linear restoring force beyond τ≈1.1s.</div>
+                    </div>
+                    <button data-run-test="3" class="help-test-btn shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-semibold cursor-pointer" data-i18n="btnRunTest">Run</button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-sci-border rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-cyan-300" data-i18n="ht4Title">4. Slow-Filter Stochastic Resilience (Sec. 5.2 · Fig. 5)</div>
+                        <div class="text-[11px] text-slate-400" data-i18n="ht4Desc">Compares Fast vs. Slow filtering under shared independent noise: slow filtering delays coherence loss and avoids 2-cluster locking.</div>
+                    </div>
+                    <button data-run-test="4" class="help-test-btn shrink-0 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-500/40 font-semibold cursor-pointer" data-i18n="btnRunTest">Run</button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-sci-border rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-violet-300" data-i18n="ht5Title">5. Correlated Noise ρ &amp; Clickable Phase Map (Sec. 5.1 · Fig. 4)</div>
+                        <div class="text-[11px] text-slate-400" data-i18n="ht5Desc">Raise ρ→1 to preserve prepared sync, or click any zone on the Phase Map in Tab 3 to jump directly to those (τ, σ) regimes.</div>
+                    </div>
+                    <button data-run-test="5" class="help-test-btn shrink-0 px-3 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-500/40 font-semibold cursor-pointer" data-i18n="btnRunTest">Run</button>
+                </div>
+
+                <div class="bg-slate-900/80 border border-sky-500/30 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-sky-300" data-i18n="ht6Title">6. Common Noise on Two-Cluster State (ρ = 1 from Split · Sec. 5.1)</div>
+                        <div class="text-[11px] text-slate-400" data-i18n="ht6Desc">Starts from the antiphase two-cluster state with ρ = 1.0 and σ = 0.45: common noise shakes both clusters together but fails to induce escape to full synchrony.</div>
+                    </div>
+                    <button data-run-test="6" class="help-test-btn shrink-0 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 font-semibold cursor-pointer" data-i18n="btnRunTest">Run</button>
+                </div>
+            </div>
+
+            <!-- Detailed Reference Guide (Collapsible Sections) -->
+            <div class="pt-3 border-t border-sci-border space-y-2 text-xs">
+                <h3 class="text-sm font-bold text-cyan-300" data-i18n="guideDetailHeader">Detailed Reference Guide (Quick Start to All Options)</h3>
+
+                <details open class="bg-slate-950/70 border border-sci-border rounded-xl p-3">
+                    <summary class="font-bold text-white cursor-pointer select-none" data-i18n="gdQuickTitle">A. Quick Start (30-Second Walkthrough)</summary>
+                    <ol class="mt-2 space-y-1.5 text-[11px] leading-5 text-slate-300 list-decimal list-inside">
+                        <li data-i18n="gdQuick1">Watch the Phase Circle in Tab 1: cyan and amber dots represent the N=40 oscillators; the dashed amber arrow is the raw mean field M(t) and the solid cyan arrow is the filtered mean field F(t).</li>
+                        <li data-i18n="gdQuick2">Click any of the 3 Auto-Play scenarios (A, B, C) in the top bar for a guided demonstration, or use the 6 Run buttons above.</li>
+                        <li data-i18n="gdQuick3">Drag any dot directly on the circle to perturb it, click empty space on the ring for a localized shock, or double-click to reset to sync.</li>
+                        <li data-i18n="gdQuick4">Use the 0.5× / 1× / 2× speed buttons in the header to slow down fast transients or speed up long survival races, and click Present (⛶) for full-screen talks.</li>
+                    </ol>
+                </details>
+
+                <details class="bg-slate-950/70 border border-sci-border rounded-xl p-3">
+                    <summary class="font-bold text-white cursor-pointer select-none" data-i18n="gdParamsTitle">B. Sidebar Controls &amp; Model Parameters</summary>
+                    <ul class="mt-2 space-y-1.5 text-[11px] leading-5 text-slate-300 list-disc list-inside">
+                        <li data-i18n="gdParam1">Simulation Controls: Pause/Play, Step +Δt (single numerical step), Reset to Sync (ε=0.05 rad), Reset Random, Inject Shock (applies Δθ to the selected Shock Target count: 1, 5, 10, 50%, or 100%), and Split ±π/2 Kick (pushes cyan/amber halves apart by ±Δθ).</li>
+                        <li data-i18n="gdParam2">Coupling Strength (J): Negative values (J &lt; 0) represent inhibitory common-field feedback as in the paper; positive values (J &gt; 0) represent excitatory attraction.</li>
+                        <li data-i18n="gdParam3">Filter Time Constant (τ): Controls exponential smoothing of F(t). Small τ = sharp/fast ripple; τ ≈ 1.10s = optimal transverse stability; large τ = smooth/slow field with phase lag Δφ.</li>
+                        <li data-i18n="gdParam4">2nd Harmonic Weight (h₂): Controls strength of the stabilizing/clustering second-harmonic interaction driving antiphase two-cluster locking (R₂).</li>
+                        <li data-i18n="gdParam5">Noise Intensity (σ) &amp; Correlation (ρ): σ sets stochastic forcing amplitude; ρ ∈ [0, 1] blends independent noise (ρ=0) with common shared noise across all units (ρ=1).</li>
+                        <li data-i18n="gdParam6">Base Frequency (ω₀) &amp; Heterogeneity (Δω): Adjust intrinsic oscillator speed (with 0.5× / 1× / 2× quick buttons) and frequency spread drawn from Uniform or Gaussian distributions.</li>
+                    </ul>
+                </details>
+
+                <details class="bg-slate-950/70 border border-sci-border rounded-xl p-3">
+                    <summary class="font-bold text-white cursor-pointer select-none" data-i18n="gdViewsTitle">C. Views (Circle vs. Boat) &amp; Audio Sonification Modes</summary>
+                    <ul class="mt-2 space-y-1.5 text-[11px] leading-5 text-slate-300 list-disc list-inside">
+                        <li data-i18n="gdView1">Circle vs. Boat View: Switch between the mathematical unit phase circle and the intuitive rowing-crew metaphor (cyan/amber oars synchronized to a central drummer pulsing with F(t)).</li>
+                        <li data-i18n="gdView2">Crowd Clap (Raw) &amp; Hall Echo Clap (Filtered): Every oscillator claps when crossing 0 rad (rain-like scatter when disordered, one sharp clap when synced, double-beat when 2-clustered). Hall Echo passes the claps through a low-pass filter (τ) and delay (Δφ).</li>
+                        <li data-i18n="gdView3">Raw vs. Filtered Lag: Plays a high click for M(t) and a low drum for F(t) so you can literally hear the phase lag Δφ grow as τ increases.</li>
+                        <li data-i18n="gdView4">All Nodes Sum (Σ sin θᵢ) &amp; Filtered Sum: Real-time acoustic superposition of all oscillators, either raw or filtered with τ-dependent cutoff and lag.</li>
+                    </ul>
+                </details>
+
+                <details class="bg-slate-950/70 border border-sci-border rounded-xl p-3">
+                    <summary class="font-bold text-white cursor-pointer select-none" data-i18n="gdTabsTitle">D. Analytical Tabs (1–4) &amp; Header Readouts</summary>
+                    <ul class="mt-2 space-y-1.5 text-[11px] leading-5 text-slate-300 list-disc list-inside">
+                        <li data-i18n="gdTab1">Header Metrics: Live R₁ (global sync), R₂ (2-cluster antiphase order), Δφ (phase lag between M and F), λ⊥ (transverse stability rate), Err (1-step MSE |M−F|), and simulation time t.</li>
+                        <li data-i18n="gdTab2">Tab 1 (Harmonics &amp; Phase Circle): Live circle/boat, instantaneous force decomposition bar (n=1, n=2, noise), 4-harmonic spectrum (R₁–R₄), R₁/R₂ timeline with dashed shock markers, and the analytic λ⊥(τ) curve.</li>
+                        <li data-i18n="gdTab3">Tab 2 (Static Closure &amp; Lag): Compares raw M(t), filtered F(t), and instantaneous error |M−F| alongside MSE, high-frequency variance, and coupling stiffness.</li>
+                        <li data-i18n="gdTab4">Tab 3 (Noise &amp; Survival Race): Side-by-side race between Fast (τ=0.20s) and Slow (τ=2.50s) filters under identical noise realizations, plus a Clickable Phase Map (τ vs. σ) that jumps to Tab 1 with appropriate initial conditions (Yellow=random, Red=sync, Green=sync + small nudge).</li>
+                        <li data-i18n="gdTab5">Tab 4 (Model &amp; Equations): Side-by-side summary of the paper's full 4D resonant model (Sec. 2) and this interactive phase-reduced surrogate.</li>
+                    </ul>
+                </details>
+
+                <details class="bg-slate-950/70 border border-sci-border rounded-xl p-3">
+                    <summary class="font-bold text-white cursor-pointer select-none" data-i18n="gdToolsTitle">E. Reproducibility, M=20 Ensemble &amp; Exports</summary>
+                    <ul class="mt-2 space-y-1.5 text-[11px] leading-5 text-slate-300 list-disc list-inside">
+                        <li data-i18n="gdTool1">Deterministic Seed (Mulberry32): Check "Lock" in Reproducibility &amp; Tools to repeat exact stochastic trajectories across runs.</li>
+                        <li data-i18n="gdTool2">Run M=20 Ensemble: Executes 20 paired-seed headless simulations comparing mean ± SD survival time (R₁ &lt; 0.50) for Fast (τ=0.20s) vs. Slow (τ=2.50s).</li>
+                        <li data-i18n="gdTool3">Data &amp; Figure Export: Export time-series data as CSV, full parameter/metric snapshots as JSON (or copy to clipboard), and vector R₁/R₂ timelines as SVG.</li>
+                    </ul>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* =====================================================================
+             * 1. BILINGUAL I18N DICTIONARY (EN LTR / FA RTL)
+             * ===================================================================== */
+            const I18N = {
+                en: {
+                    badgeSuppl: "Supplementary Material · Y. Jamali",
+                    appTitle: "Filtered Mean Fields in Resonant Oscillator Networks",
+                    btnHelp: "? Help",
+                    tipHelp: "Open Quick Guide & 6 Key Paper Tests",
+                    lblErrShort: "Err:",
+                    statusCohesive: "Cohesive Sync",
+                    statusCluster: "2-Cluster Lock",
+                    statusOsc: "Disordered",
+                    tab1: "1. Harmonics & Phase Circle",
+                    tab2: "2. Static Closure & Lag",
+                    tab3: "3. Noise & Survival Race",
+                    tab4: "4. Model & Equations",
+                    btnPause: "Pause",
+                    btnPlay: "Play",
+                    btnSyncShort: "↺ Sync",
+                    btnShockShort: "⚡ Shock",
+                    btnSplitShort: "±π/2 Split",
+                    btnParamsDrawer: "⚙ Params",
+                    lblAutoScenarios: "Auto-Play:",
+                    scenA: "▶ A. Split Test",
+                    scenB: "▶ B. τ Sweep",
+                    scenC: "▶ C. Survival Race",
+                    btnStopScen: "■ Stop Scenario",
+                    secControls: "Simulation Controls",
+                    btnStep: "Step +Δt",
+                    btnResetSync: "↺ Reset to Sync",
+                    btnResetRand: "⇄ Reset Random",
+                    btnShock: "⚡ Inject Shock",
+                    btnTwoCluster: "Split: ±π/2 Kick",
+                    btnResetDefaults: "↺ Reset All Parameters to Default",
+                    lblShockTarget: "Shock Target:",
+                    optShock1: "1 random node",
+                    optShock5: "5 random nodes",
+                    optShock10: "10 random nodes",
+                    optShockHalf: "50% of nodes",
+                    optShockAll: "All nodes (100%)",
+                    secPresets: "Categorized Presets",
+                    optChoosePreset: "— Select a Paper Regime —",
+                    secParams: "Model Parameters",
+                    paramJ: "Coupling Strength (J)",
+                    tipParamJ: "Coupling strength: J < 0 is inhibitory, J > 0 is excitatory",
+                    lblInhib: "Inhibitory (<0)",
+                    lblExcit: "Excitatory (>0)",
+                    paramTau: "Filter Constant (τ)",
+                    tipParamTau: "Low-pass filter time constant τ: small = sharp/fast, large = smooth/slow",
+                    lblSharp: "Sharp",
+                    lblSmooth: "Smooth",
+                    paramH2: "2nd Harmonic Weight (h₂)",
+                    tipParamH2: "Weight of 2nd harmonic driving two-cluster antiphase locking",
+                    lblH2Low: "Pure n=1",
+                    lblH2High: "Antiphase Lock",
+                    paramNoise: "Noise Intensity (σ)",
+                    tipParamNoise: "Stochastic forcing amplitude σ",
+                    paramRho: "Noise Correlation (ρ)",
+                    tipParamRho: "Pairwise noise correlation ρ (0 = independent, 1 = common colored OU noise; Sec. 5.1)",
+                    lblRhoIndep: "Independent (0)",
+                    lblRhoCommon: "Common (1)",
+                    paramOmega0: "Base Frequency (ω₀)",
+                    tipParamOmega0: "Intrinsic base angular frequency ω₀ of the oscillators",
+                    paramDeltaOmega: "Freq. Heterogeneity (Δω)",
+                    tipParamDeltaOmega: "Spread Δω of intrinsic frequencies around ω₀",
+                    distUniform: "Uniform",
+                    distGaussian: "Gaussian",
+                    paramShock: "Shock Strength (Δθ)",
+                    tipParamShock: "Phase displacement Δθ applied on Shock or Split kick",
+                    btnPresent: "Present",
+                    viewCircle: "Circle",
+                    viewBoat: "Boat",
+                    audioOffShort: "Off",
+                    audioOptOff: "🔇 Off",
+                    audioOptDual: "⚖️ Raw vs Filtered Lag",
+                    audioOptSum: "🎛️ All Nodes Sum (Σ sin θᵢ)",
+                    audioOptSumFilt: "🎧 Filtered Sum (with Lag)",
+                    audioOptClap: "👏 Crowd Clap (Raw)",
+                    audioOptClapEcho: "🏛️ Hall Echo Clap (Filtered)",
+                    tipAudioOff: "Disable all audio output",
+                    tipAudioDual: "Plays a sharp click for Raw M(t) and a soft low drum for Filtered F(t) so you can hear the phase lag Δφ",
+                    tipAudioSum: "Sums the actual sine waves of all oscillators with their live phase differences: (1/N) Σ sin(θᵢ)",
+                    tipAudioSumFilt: "Passes the live sum of all oscillators through the same low-pass filter (τ) and phase delay (Δφ)",
+                    tipAudioClap: "Each oscillator claps when crossing 0 rad: scattered like rain when disordered, unified clap when synced",
+                    tipAudioClapEcho: "Crowd clapping passed through a low-pass filter (τ) and hall echo delay (Δφ)",
+                    plotLambdaTitle: "Transverse Stability Curve λ⊥(τ)",
+                    plotLambdaSub: "Below zero (emerald zone) = cohesive stability; live dot tracks current τ",
+                    lblGoldenDip: "Golden Balance τ ≈ 1.10s",
+                    plotPhaseMapTitle: "Clickable Phase Map (τ vs. Noise σ)",
+                    plotPhaseMapSub: "Click any point to jump directly to those parameter values",
+                    mapCoh: "Cohesive",
+                    mapSplit: "2-Cluster",
+                    mapDis: "Disordered",
+                    secRepro: "Reproducibility & Tools",
+                    lblSeed: "RNG Seed (Mulberry32)",
+                    lblLock: "Lock",
+                    btnRunEns: "Run M=20 Ensemble (Fast vs Slow)",
+                    claimLbl: "Paper Claim:",
+                    c1Text: "Sec. 2.2 & 4: Opposing harmonics (n=1 destabilizing vs. n≥2 stabilizing) yield an optimal τₘ ≈ 1.1s, while a competing two-cluster attractor coexists with synchrony → Click Split ±π/2 (Scenario A) → Expect R₁ → 0, R₂ → 1.",
+                    c2Text: "Sec. 3.2: Beyond τₘ,opt ≈ 1.1s, slower filtering improves static closure smoothness while linear restoring force decays O(τₘ⁻¹) → Sweep τ (Scenario B) → Expect smoother F(t) and rising phase lag Δφ.",
+                    c3Text: "Sec. 5.1 & 5.2: Slower filtering delays noise-induced geometric loss and avoids stable two-cluster locking, while common noise (ρ→1) preserves sync without escaping two-cluster states → Run Scenario C.",
+                    c4Text: "Comparison of the paper's full 4D resonant model (Sec. 2) with this real-time phase-reduced interactive surrogate.",
+                    plotCircleTitle: "Live Phase Circle (Direct Manipulation)",
+                    plotCircleSub: "Cyan half (A) vs Amber half (B) · N = 40",
+                    circleHint: "Drag any dot to move · Click empty ring for localized shock · Double-click to Reset Sync",
+                    legRaw: "Raw M(t)",
+                    legFilt: "Filtered F(t)",
+                    legErrCurve: "Instant Error |M−F|",
+                    forceTitle: "Instantaneous Force Decomposition",
+                    plotR12Title: "Order Parameters R₁(t) & R₂(t) Timeline",
+                    plotR12Sub: "Vertical dashed markers indicate shock / split kick events",
+                    noteLiveTitle: "Live Dynamical Interpretation",
+                    metricPredErr: "Prediction Error (1-step MSE)",
+                    metricHFVar: "High-Frequency Variance",
+                    metricGlue: "Coupling Stiffness / Glue",
+                    plotTimeTitle: "Raw Mean Field M(t) vs. Filtered Mean Field F(t)",
+                    plotTimeSub: "Static Closure comparison showing how filtering trades instantaneous tracking for smoothness",
+                    raceFastTitle: "Fast Filter (τ = 0.20 s)",
+                    raceFastSub: "Prone to abrupt two-cluster fracture",
+                    raceSlowTitle: "Slow Filter (τ = 2.50 s)",
+                    raceSlowSub: "Degrades gradually, resists splitting",
+                    plotSurvTitle: "Order Parameter R₁(t) Race: Fast (τ=0.20) vs. Slow (τ=2.50)",
+                    btnRestartRace: "Restart Race from Sync",
+                    eqPaperTitle: "Full 4D Resonant Model (Paper · Sec. 2)",
+                    eqPaperDesc: "Exact coupled resonant spiking units with slow local adaptation zᵢ, saturating nonlinearity yᵢ, filtered common field m(t), and correlated Ornstein–Uhlenbeck noise ηᵢ:",
+                    eqSurrTitle: "Interactive Phase-Reduced Surrogate (This App)",
+                    eqSurrDesc: "Designed for 60 fps browser interaction and direct phase manipulation while preserving harmonic competition (n=1 vs. n=2), optimal τ ≈ 1.1 s, static closure lag, and correlated stochastic forcing:",
+                    helpTitle: "Guide & 6 Key Paper Tests",
+                    helpSub: "Yousef Jamali · Complex Systems Laboratory, Tarbiat Modares University (insilico.ir)",
+                    helpIntro: "Use the controls on the left or click directly on the phase circle (drag dots to move, click empty space for a localized shock, double-click to reset). Below are the 6 key experiments aligned with Sections 2–5 of the paper, followed by a detailed reference guide:",
+                    uiTour1T: "Left Sidebar:",
+                    uiTour1D: "Sliders for J, τ, h₂, noise σ, correlation ρ, ω₀, Δω, presets & shock target.",
+                    uiTour2T: "Phase Circle / Boat:",
+                    uiTour2D: "Drag dots, click empty ring to shock, switch view or enable audio.",
+                    uiTour3T: "Auto-Play Bar:",
+                    uiTour3D: "Run A/B/C automated scenarios with live narration & speed 0.5×–2×.",
+                    uiTour4T: "Tabs 1–4 & Tools:",
+                    uiTour4D: "Stability λ⊥(τ), Static Closure, Survival Race/Phase Map & CSV/SVG export.",
+                    btnRunTest: "Run",
+                    ht1Title: "1. Two-Cluster Bistability (Sec. 4 · Fig. 3)",
+                    ht1Desc: "At fast τ and active h₂, a split kick locks cyan/amber clusters antiphase (R₁→0, R₂→1), mirroring the 14:16 bistable state.",
+                    ht2Title: "2. Optimal Filter Time & Harmonic Competition (Sec. 2.2 · Fig. 1)",
+                    ht2Desc: "At τ≈1.10s, λ⊥(τ) reaches its negative optimum (green zone), maximizing cohesive linear attraction.",
+                    ht3Title: "3. Static Closure vs. Linear Attraction (Sec. 3.2 · Fig. 2)",
+                    ht3Desc: "Sweeping τ from 0.15s to 2.50s smooths F(t) while increasing phase lag Δφ and weakening linear restoring force beyond τ≈1.1s.",
+                    ht4Title: "4. Slow-Filter Stochastic Resilience (Sec. 5.2 · Fig. 5)",
+                    ht4Desc: "Compares Fast vs. Slow filtering under shared independent noise: slow filtering delays coherence loss and avoids 2-cluster locking.",
+                    ht5Title: "5. Correlated Noise ρ & Clickable Phase Map (Sec. 5.1 · Fig. 4)",
+                    ht5Desc: "Raise ρ→1 to preserve prepared sync, or click any zone on the Phase Map in Tab 3 to jump directly to those (τ, σ) regimes.",
+                    ht6Title: "6. Common Noise on Two-Cluster State (ρ = 1 from Split · Sec. 5.1)",
+                    ht6Desc: "Starts from the antiphase two-cluster state with ρ = 1.0 and σ = 0.45: common noise shakes both clusters together but fails to induce escape to full synchrony.",
+                    guideDetailHeader: "Detailed Reference Guide (Quick Start to All Options)",
+                    gdQuickTitle: "A. Quick Start (30-Second Walkthrough)",
+                    gdQuick1: "Watch the Phase Circle in Tab 1: cyan and amber dots represent the N=40 oscillators; the dashed amber arrow is the raw mean field M(t) and the solid cyan arrow is the filtered mean field F(t).",
+                    gdQuick2: "Click any of the 3 Auto-Play scenarios (A, B, C) in the top bar for a guided demonstration, or use the 6 Run buttons above.",
+                    gdQuick3: "Drag any dot directly on the circle to perturb it, click empty space on the ring for a localized shock, or double-click to reset to sync.",
+                    gdQuick4: "Use the 0.5× / 1× / 2× speed buttons in the header to slow down fast transients or speed up long survival races, and click Present (⛶) for full-screen talks.",
+                    gdParamsTitle: "B. Sidebar Controls & Model Parameters",
+                    gdParam1: "Simulation Controls: Pause/Play, Step +Δt (single numerical step), Reset to Sync (ε=0.05 rad), Reset Random, Inject Shock (applies Δθ to the selected Shock Target: 1, 5, 10, 50%, or 100%), and Split ±π/2 Kick (pushes cyan/amber halves apart by ±Δθ).",
+                    gdParam2: "Coupling Strength (J): Negative values (J < 0) represent inhibitory common-field feedback as in the paper; positive values (J > 0) represent excitatory attraction.",
+                    gdParam3: "Filter Time Constant (τ): Controls exponential smoothing of F(t). Small τ = sharp/fast ripple; τ ≈ 1.10s = optimal transverse stability; large τ = smooth/slow field with phase lag Δφ.",
+                    gdParam4: "2nd Harmonic Weight (h₂): Controls strength of the second-harmonic interaction driving antiphase two-cluster locking (R₂).",
+                    gdParam5: "Noise Intensity (σ) & Correlation (ρ): σ sets stochastic forcing amplitude; ρ ∈ [0, 1] blends independent noise (ρ=0) with common shared noise across all units (ρ=1).",
+                    gdParam6: "Base Frequency (ω₀) & Heterogeneity (Δω): Adjust intrinsic oscillator speed (with 0.5× / 1× / 2× quick buttons) and frequency spread drawn from Uniform or Gaussian distributions.",
+                    gdViewsTitle: "C. Views (Circle vs. Boat) & Audio Sonification Modes",
+                    gdView1: "Circle vs. Boat View: Switch between the mathematical unit phase circle and the intuitive rowing-crew metaphor (cyan/amber oars synchronized to a central drummer pulsing with F(t)).",
+                    gdView2: "Crowd Clap (Raw) & Hall Echo Clap (Filtered): Every oscillator claps when crossing 0 rad (rain-like scatter when disordered, one sharp clap when synced, double-beat when 2-clustered). Hall Echo passes claps through a low-pass filter (τ) and delay (Δφ).",
+                    gdView3: "Raw vs. Filtered Lag: Plays a high click for M(t) and a low drum for F(t) so you can literally hear the phase lag Δφ grow as τ increases.",
+                    gdView4: "All Nodes Sum (Σ sin θᵢ) & Filtered Sum: Real-time acoustic superposition of all oscillators, either raw or filtered with τ-dependent cutoff and lag.",
+                    gdTabsTitle: "D. Analytical Tabs (1–4) & Header Readouts",
+                    gdTab1: "Header Metrics: Live R₁ (global sync), R₂ (2-cluster antiphase order), Δφ (phase lag between M and F), λ⊥ (transverse stability rate), Err (1-step MSE |M−F|), and simulation time t.",
+                    gdTab2: "Tab 1 (Harmonics & Phase Circle): Live circle/boat, instantaneous force decomposition bar (n=1, n=2, noise), 4-harmonic spectrum (R₁–R₄), R₁/R₂ timeline with dashed shock markers, and the analytic λ⊥(τ) curve.",
+                    gdTab3: "Tab 2 (Static Closure & Lag): Compares raw M(t), filtered F(t), and instantaneous error |M−F| alongside MSE, high-frequency variance, and coupling stiffness.",
+                    gdTab4: "Tab 3 (Noise & Survival Race): Side-by-side race between Fast (τ=0.20s) and Slow (τ=2.50s) filters under identical noise realizations, plus a Clickable Phase Map (τ vs. σ) that jumps to Tab 1 (Yellow=random, Red=sync, Green=sync + small nudge).",
+                    gdTab5: "Tab 4 (Model & Equations): Side-by-side summary of the paper's full 4D resonant model (Sec. 2) and this interactive phase-reduced surrogate.",
+                    gdToolsTitle: "E. Reproducibility, M=20 Ensemble & Exports",
+                    gdTool1: "Deterministic Seed (Mulberry32): Check 'Lock' in Reproducibility & Tools to repeat exact stochastic trajectories across runs.",
+                    gdTool2: "Run M=20 Ensemble: Executes 20 paired-seed headless simulations comparing mean ± SD survival time (R₁ < 0.50) for Fast (τ=0.20s) vs. Slow (τ=2.50s).",
+                    gdTool3: "Data & Figure Export: Export time-series data as CSV, full parameter/metric snapshots as JSON (or copy to clipboard), and vector R₁/R₂ timelines as SVG."
+                },
+                fa: {
+                    badgeSuppl: "ضمیمه تعاملی مقاله · یوسف جمالی",
+                    appTitle: "میدان‌های میانگین فیلترشده در شبکه‌های نوسان‌گر تشدیدی",
+                    btnHelp: "؟ راهنما",
+                    tipHelp: "باز کردن راهنمای کامل و ۶ آزمون کلیدی مقاله",
+                    lblErrShort: "خطا:",
+                    statusCohesive: "همزمانی منسجم",
+                    statusCluster: "قفل دوخوشه‌ای",
+                    statusOsc: "بی‌نظم / پراکنده",
+                    tab1: "۱. هارمونیک و دایره فاز",
+                    tab2: "۲. بستار استاتیک و تأخیر",
+                    tab3: "۳. نویز و مسابقه بقا",
+                    tab4: "۴. مدل و معادلات",
+                    btnPause: "توقف",
+                    btnPlay: "ادامه",
+                    btnSyncShort: "↺ همزمان",
+                    btnShockShort: "⚡ شوک",
+                    btnSplitShort: "±π/2 دودسته",
+                    btnParamsDrawer: "⚙ تنظیمات",
+                    lblAutoScenarios: "اجرای خودکار:",
+                    scenA: "▶ الف. آزمون دودستگی",
+                    scenB: "▶ ب. جاروب τ",
+                    scenC: "▶ ج. مسابقه بقا",
+                    btnStopScen: "■ توقف سناریو",
+                    secControls: "کنترل‌های شبیه‌سازی",
+                    btnStep: "گام +Δt",
+                    btnResetSync: "↺ شروع همزمان",
+                    btnResetRand: "⇄ شروع تصادفی",
+                    btnShock: "⚡ اعمال شوک",
+                    btnTwoCluster: "دوپاره‌ساز ±π/2",
+                    btnResetDefaults: "↺ بازنشانی کل پارامترها به پیش‌فرض",
+                    lblShockTarget: "تعداد ذرات شوک:",
+                    optShock1: "۱ ذره تصادفی",
+                    optShock5: "۵ ذره تصادفی",
+                    optShock10: "۱۰ ذره تصادفی",
+                    optShockHalf: "۵۰٪ ذرات",
+                    optShockAll: "همه ذرات (۱۰۰٪)",
+                    secPresets: "پریست‌های دسته‌بندی‌شده",
+                    optChoosePreset: "— انتخاب یک رژیم مقاله —",
+                    secParams: "پارامترهای مدل",
+                    paramJ: "قدرت جفت‌شدگی (J)",
+                    tipParamJ: "قدرت جفت‌شدگی: J < 0 مهاری و J > 0 تحریکی است",
+                    lblInhib: "مهاری (<0)",
+                    lblExcit: "تحریکی (>0)",
+                    paramTau: "ثابت زمانی فیلتر (τ)",
+                    tipParamTau: "ثابت زمانی فیلتر پایین‌گذر τ: کوچک = تیز و سریع، بزرگ = نرم و کند",
+                    lblSharp: "تیز",
+                    lblSmooth: "نرم",
+                    paramH2: "وزن هارمونیک دوم (h₂)",
+                    tipParamH2: "وزن هارمونیک دوم که قفل شدن دوخوشه‌ای ضدفاز را تقویت می‌کند",
+                    lblH2Low: "فقط n=1",
+                    lblH2High: "قفل ضدفاز",
+                    paramNoise: "شدت نویز (σ)",
+                    tipParamNoise: "شدت و دامنه نویز تصادفی σ",
+                    paramRho: "همبستگی نویز (ρ)",
+                    tipParamRho: "همبستگی نویز بین گره‌ها (۰ = مستقل، ۱ = نویز رنگی مشترک؛ بخش ۵.۱ مقاله)",
+                    lblRhoIndep: "مستقل (0)",
+                    lblRhoCommon: "مشترک (1)",
+                    paramOmega0: "فرکانس پایه (ω₀)",
+                    tipParamOmega0: "فرکانس زاویه‌ای پایه ذاتی نوسان‌گرها (ω₀)",
+                    paramDeltaOmega: "ناهمگنی فرکانس (Δω)",
+                    tipParamDeltaOmega: "پراکندگی فرکانس‌های ذاتی حول ω₀",
+                    distUniform: "یکنواخت",
+                    distGaussian: "گوسی",
+                    paramShock: "قدرت شوک (Δθ)",
+                    tipParamShock: "مقدار جابه‌جایی فاز Δθ هنگام اعمال شوک یا دوپاره‌سازی",
+                    btnPresent: "ارائه",
+                    viewCircle: "دایره",
+                    viewBoat: "قایق",
+                    audioOffShort: "خاموش",
+                    audioOptOff: "🔇 خاموش",
+                    audioOptDual: "⚖️ خام در برابر فیلترشده (تأخیر)",
+                    audioOptSum: "🎛️ برآیند کل گره‌ها (Σ sin θᵢ)",
+                    audioOptSumFilt: "🎧 برآیند فیلترشده (با تأخیر)",
+                    audioOptClap: "👏 دست‌زدن جمعیت (خام)",
+                    audioOptClapEcho: "🏛️ پژواک سالن (فیلترشده با تأخیر)",
+                    tipAudioOff: "قطع کامل خروجی صدا",
+                    tipAudioDual: "یک صدای تیز برای میدان خام M(t) و یک صدای بم و نرم برای میدان فیلترشده F(t) تا تأخیر Δφ شنیده شود",
+                    tipAudioSum: "جمع واقعی موج سینوسی تمام گره‌ها با اختلاف فاز لحظه‌ای: (1/N) Σ sin(θᵢ)",
+                    tipAudioSumFilt: "همان برآیند کل گره‌ها را از فیلتر پایین‌گذر (τ) و تأخیر فاز (Δφ) عبور می‌دهد",
+                    tipAudioClap: "هر نوسان‌گر هنگام عبور از زاویه صفر دست می‌زند: در بی‌نظمی پراکنده، در همزمانی یک دست‌زدن واحد",
+                    tipAudioClapEcho: "دست‌زدن جمعی عبور داده شده از فیلتر پایین‌گذر (τ) و اکوی تأخیری سالن (Δφ)",
+                    plotLambdaTitle: "منحنی پایداری عرضی λ⊥(τ)",
+                    plotLambdaSub: "زیر صفر (ناحیه سبز) = پایداری منسجم؛ نقطه متحرک مقدار فعلی τ را دنبال می‌کند",
+                    lblGoldenDip: "تعادل طلایی τ ≈ 1.10s",
+                    plotPhaseMapTitle: "نقشه فازی قابل‌کلیک (τ در برابر نویز σ)",
+                    plotPhaseMapSub: "روی هر نقطه کلیک کنید تا مستقیم به آن تنظیمات پرش کنید",
+                    mapCoh: "منسجم",
+                    mapSplit: "دودسته",
+                    mapDis: "بی‌نظم",
+                    secRepro: "بازتولید و ابزار پژوهشگر",
+                    lblSeed: "بذر تصادفی (Mulberry32)",
+                    lblLock: "قفل",
+                    btnRunEns: "اجرای آنسامبل M=20 (سریع در برابر کند)",
+                    claimLbl: "ادعای مقاله:",
+                    c1Text: "بخش ۲.۲ و ۴: رقابت هارمونیک‌ها (n=1 ناپایدارکننده در برابر n≥2 پایدارکننده) بهینه τₘ≈1.1s می‌سازد و جاذب دوخوشه‌ای همزیست است ← روی Split ±π/2 بزنید ← R₁→0 و R₂→1.",
+                    c2Text: "بخش ۳.۲: فراتر از τₘ,opt≈1.1s، کندتر کردن فیلتر بستار استاتیک را نرم‌تر می‌کند اما نیروی بازگرداننده خطی با O(τₘ⁻¹) افت می‌کند ← سناریو ب را اجرا کنید.",
+                    c3Text: "بخش ۵.۱ و ۵.۲: فیلتر کند ازهم‌پاشیدگی هندسی زیر نویز را به تأخیر می‌اندازد و نویز مشترک (ρ→1) همزمانی را حفظ می‌کند اما از حالت دوخوشه‌ای فرار نمی‌کند ← سناریو ج.",
+                    c4Text: "مقایسه مدل ۴بعدی کامل مقاله (بخش ۲) با مدل جایگزین فازی تعاملی برای اجرای زنده در مرورگر.",
+                    plotCircleTitle: "دایره فاز زنده (تعامل مستقیم)",
+                    plotCircleSub: "نیمه آبی (A) در برابر کهربایی (B) · N = 40",
+                    circleHint: "نقطه‌ها را بکشید · کلیک روی فضای خالی برای شوک موضعی · دابل‌کلیک برای شروع همزمان",
+                    legRaw: "میدان خام M(t)",
+                    legFilt: "میدان فیلترشده F(t)",
+                    legErrCurve: "خطای لحظه‌ای |M−F|",
+                    forceTitle: "تجزیه لحظه‌ای نیروها",
+                    plotR12Title: "نمودار زمانی پارامترهای نظم R₁(t) و R₂(t)",
+                    plotR12Sub: "خطوط عمودی خط‌چین لحظه اعمال شوک یا دوپاره‌سازی را نشان می‌دهند",
+                    noteLiveTitle: "تفسیر دینامیکی زنده",
+                    metricPredErr: "خطای پیش‌بینی (MSE یک‌گامی)",
+                    metricHFVar: "واریانس فرکانس بالا",
+                    metricGlue: "چسبندگی / سفتی لحظه‌ای",
+                    plotTimeTitle: "میدان میانگین خام M(t) در برابر فیلترشده F(t)",
+                    plotTimeSub: "مقایسه بستار استاتیک: نرمی بیشتر در برابر تأخیر ردیابی",
+                    raceFastTitle: "فیلتر سریع (τ = 0.20 s)",
+                    raceFastSub: "مستعد شکست ناگهانی و دوپاره‌شدن",
+                    raceSlowTitle: "فیلتر کند (τ = 2.50 s)",
+                    raceSlowSub: "افت تدریجی و مقاوم در برابر دوپاره‌شدن",
+                    plotSurvTitle: "مسابقه پارامتر نظم R₁(t): سریع (τ=0.20) در برابر کند (τ=2.50)",
+                    btnRestartRace: "شروع مجدد مسابقه از همزمان",
+                    eqPaperTitle: "مدل کامل ۴بعدی تشدیدی (مقاله · بخش ۲)",
+                    eqPaperDesc: "معادلات دقیق نوسان‌گرهای تشدیدی با سازگاری محلی کند zᵢ، غیرخطی اشباعی yᵢ، میدان مشترک فیلترشده m(t) و نویز رنگی همبسته Ornstein–Uhlenbeck:",
+                    eqSurrTitle: "مدل جایگزین فازی تعاملی (این نرم‌افزار)",
+                    eqSurrDesc: "طراحی‌شده برای اجرای زنده ۶۰ فریم و تعامل مستقیم روی دایره با حفظ رقابت هارمونیک‌ها، بهینه τ ≈ 1.1s، تأخیر بستار استاتیک و نویز همبسته:",
+                    helpTitle: "راهنمای جامع و ۶ آزمون کلیدی مقاله",
+                    helpSub: "یوسف جمالی · آزمایشگاه سیستم‌های پیچیده، دانشگاه تربیت مدرس (insilico.ir)",
+                    helpIntro: "می‌توانید از اسلایدرهای کناری استفاده کنید یا مستقیماً روی دایره فاز کلیک کنید (کشیدن نقطه‌ها، کلیک در فضای خالی برای شوک موضعی، دابل‌کلیک برای شروع همزمان). شش آزمون منطبق با بخش‌های ۲ تا ۵ مقاله و راهنمای کامل تمام بخش‌ها در ادامه آمده است:",
+                    uiTour1T: "ستون کناری (پارامترها):",
+                    uiTour1D: "اسلایدرهای J، τ، h₂، نویز σ، همبستگی ρ، ω₀، Δω، پریست‌ها و هدف شوک.",
+                    uiTour2T: "دایره فاز / قایق و صدا:",
+                    uiTour2D: "کشیدن ذرات، کلیک برای شوک موضعی، تغییر نما و منوی صدا.",
+                    uiTour3T: "نوار اجرای خودکار:",
+                    uiTour3D: "اجرای سناریوهای الف/ب/ج با توضیح زنده و کنترل سرعت 0.5× تا 2×.",
+                    uiTour4T: "تب‌های ۱ تا ۴ و ابزارها:",
+                    uiTour4D: "منحنی پایداری λ⊥(τ)، بستار استاتیک، مسابقه بقا/نقشه فازی و خروجی CSV/SVG.",
+                    btnRunTest: "اجرا",
+                    ht1Title: "۱. دودستگی دوخوشه‌ای (بخش ۴ · شکل ۳)",
+                    ht1Desc: "در τ کوچک و h₂ فعال، شوک دوپاره‌ساز دو نیمه آبی و کهربایی را ضدفاز قفل می‌کند (R₁→0, R₂→1) مشابه جاذب ۱۴:۱۶ مقاله.",
+                    ht2Title: "۲. زمان فیلتر بهینه و رقابت هارمونیک (بخش ۲.۲ · شکل ۱)",
+                    ht2Desc: "در τ≈1.10s منحنی λ⊥(τ) به کمینه منفی (ناحیه سبز) می‌رسد و چسبندگی خطی بیشینه می‌شود.",
+                    ht3Title: "۳. بستار استاتیک در برابر پایداری خطی (بخش ۳.۲ · شکل ۲)",
+                    ht3Desc: "با بالا رفتن τ از 0.15s تا 2.50s موج F(t) نرم‌تر می‌شود و فراتر از τ≈1.1s تأخیر Δφ بیشتر و نیروی بازگرداننده ضعیف‌تر می‌شود.",
+                    ht4Title: "۴. تاب‌آوری تصادفی فیلتر کند (بخش ۵.۲ · شکل ۵)",
+                    ht4Desc: "مقایسه فیلتر سریع و کند زیر نویز مستقل مشترک: فیلتر کند ازهم‌پاشیدگی را به تأخیر می‌اندازد و از قفل دوخوشه‌ای پرهیز می‌کند.",
+                    ht5Title: "۵. نویز همبسته ρ و نقشه فازی (بخش ۵.۱ · شکل ۴)",
+                    ht5Desc: "بالا بردن ρ→1 همزمانی را حفظ می‌کند؛ همچنین می‌توانید روی هر ناحیه از نقشه فازی در تب ۳ کلیک کنید.",
+                    ht6Title: "۶. نویز مشترک روی حالت دوخوشه‌ای (ρ = 1 از حالت Split · بخش ۵.۱)",
+                    ht6Desc: "سیستم را از حالت دوخوشه‌ای ضدفاز با ρ = 1.0 و σ = 0.45 شروع می‌کند: نویز مشترک هر دو خوشه را با هم تکان می‌دهد اما نمی‌تواند شبکه را از جاذب دوخوشه‌ای خارج و همزمان کند.",
+                    guideDetailHeader: "راهنمای تفصیلی تمام بخش‌ها و گزینه‌ها (از شروع سریع تا ابزارهای پیشرفته)",
+                    gdQuickTitle: "الف. شروع سریع (آشنایی در ۳۰ ثانیه)",
+                    gdQuick1: "به دایره فاز در تب ۱ نگاه کنید: نقطه‌های آبی و کهربایی ۴۰ نوسان‌گر هستند؛ پیکان خط‌چین کهربایی میدان خام M(t) و پیکان پررنگ آبی میدان فیلترشده F(t) است.",
+                    gdQuick2: "برای مشاهده سریع نتایج مقاله، روی یکی از سه دکمه اجرای خودکار (الف، ب، ج) در نوار بالا یا ۶ دکمه «اجرا» در همین پنجره بزنید.",
+                    gdQuick3: "هر نقطه را با ماوس بکشید تا فازش را عوض کنید، روی فضای خالی دایره کلیک کنید تا شوک موضعی وارد شود، و برای شروع همزمان دابل‌کلیک کنید.",
+                    gdQuick4: "با دکمه‌های سرعت 0.5× / 1× / 2× در هدر، سرعت حرکت را تنظیم کنید و با دکمه ارائه (⛶) صفحه را برای نمایش تمام‌صفحه آماده کنید.",
+                    gdParamsTitle: "ب. کنترل‌های ستون کناری و پارامترهای مدل",
+                    gdParam1: "کنترل‌های اجرا: توقف/ادامه، گام تکی +Δt، شروع همزمان (ε=0.05 rad)، شروع تصادفی، اعمال شوک (اعمال Δθ به تعداد انتخاب‌شده در «تعداد ذرات شوک»: ۱، ۵، ۱۰، ۵۰٪ یا ۱۰۰٪) و دوپاره‌ساز ±π/2 (جداسازی دو نیمه آبی و کهربایی).",
+                    gdParam2: "قدرت جفت‌شدگی (J): مقادیر منفی (J < 0) بازخورد مهاری میدان مشترک مطابق مقاله و مقادیر مثبت (J > 0) جذب تحریکی هستند.",
+                    gdParam3: "ثابت زمانی فیلتر (τ): میزان نرمی میدان F(t) را تعیین می‌کند. τ کوچک = فیلتر تیز و سریع؛ τ ≈ 1.10s = تعادل طلایی و بیشینه پایداری عرضی؛ τ بزرگ = میدان نرم با تأخیر فاز Δφ.",
+                    gdParam4: "وزن هارمونیک دوم (h₂): قدرت جمله هارمونیک دوم که قفل شدن دوخوشه‌ای ضدفاز (R₂) را تقویت می‌کند.",
+                    gdParam5: "شدت نویز (σ) و همبستگی نویز (ρ): σ دامنه نویز تصادفی است؛ ρ بین ۰ تا ۱ نویز مستقل (ρ=0) را با نویز مشترک یکسان برای همه گره‌ها (ρ=1) ترکیب می‌کند.",
+                    gdParam6: "فرکانس پایه (ω₀) و ناهمگنی (Δω): تنظیم سرعت چرخش ذاتی گره‌ها (با دکمه‌های سریع 0.5× / 1× / 2×) و پراکندگی فرکانس با توزیع یکنواخت (Uniform) یا گوسی (Gaussian).",
+                    gdViewsTitle: "ج. نماهای بصری (دایره / قایق) و حالت‌های صوتی",
+                    gdView1: "نمای دایره در برابر قایق: جابه‌جایی بین دایره فاز ریاضی و تمثیل قایق‌رانی (پاروزن‌های آبی و کهربایی که با ضربان طبل‌زن مرکزی F(t) پارو می‌زنند).",
+                    gdView2: "دست‌زدن جمعیت (خام) و پژواک سالن (فیلترشده): هر نوسان‌گر هنگام عبور از زاویه صفر دست می‌زند (در بی‌نظمی شبیه باران پراکنده، در همزمانی یک کِلَپ واحد و در حالت دوخوشه‌ای ریتم دوضربی). حالت پژواک همان صدا را از فیلتر τ و اکوی Δφ عبور می‌دهد.",
+                    gdView3: "خام در برابر فیلترشده (تأخیر): یک تیک تیز برای M(t) و یک طبل بم برای F(t) پخش می‌کند تا با افزایش τ فاصله زمانی (تأخیر فاز Δφ) را با گوش بشنوید.",
+                    gdView4: "برآیند کل گره‌ها (Σ sin θᵢ) و برآیند فیلترشده: جمع زنده موج سینوسی تمام نوسان‌گرها به‌صورت خام یا پس از عبور از فیلتر پایین‌گذر و تأخیر.",
+                    gdTabsTitle: "د. تب‌های تحلیلی (۱ تا ۴) و شاخص‌های هدر",
+                    gdTab1: "شاخص‌های هدر: نمایش زنده R₁ (همزمانی کل)، R₂ (نظم دوخوشه‌ای)، Δφ (تأخیر فاز)، λ⊥ (نرخ پایداری عرضی)، خطای یک‌گامی |M−F| و زمان شبیه‌سازی t.",
+                    gdTab2: "تب ۱ (هارمونیک و دایره فاز): دایره/قایق زنده، نوار تجزیه لحظه‌ای نیروها (n=1، n=2 و نویز)، طیف ۴ هارمونیک (R₁ تا R₄)، نمودار زمانی R₁/R₂ با نشانگر شوک‌ها و منحنی تحلیلی λ⊥(τ).",
+                    gdTab3: "تب ۲ (بستار استاتیک و تأخیر): مقایسه موج خام M(t)، فیلترشده F(t) و خطای لحظه‌ای |M−F| همراه با شاخص‌های MSE، واریانس فرکانس بالا و چسبندگی.",
+                    gdTab4: "تب ۳ (نویز و مسابقه بقا): مقایسه هم‌زمان فیلتر سریع (τ=0.20s) و کند (τ=2.50s) زیر نویز یکسان، همراه با نقشه فازی قابل‌کلیک (τ در برابر σ) که با کلیک رویش به تب ۱ می‌رود (زرد=شروع تصادفی، قرمز=همزمان، سبز=همزمان + اغتشاش کوچک).",
+                    gdTab5: "تب ۴ (مدل و معادلات): مقایسه معادلات ۴بعدی کامل بخش ۲ مقاله با مدل جایگزین فازی تعاملی این شبیه‌ساز.",
+                    gdToolsTitle: "هـ. بازتولیدپذیری، آنسامبل M=20 و خروجی‌ها",
+                    gdTool1: "بذر تصادفی (Mulberry32): با فعال کردن تیک «قفل» (Lock) در بخش ابزار پژوهشگر، مسیرهای تصادفی دقیقاً قابل تکرار می‌شوند.",
+                    gdTool2: "اجرای آنسامبل M=20: اجرای ۲۰ شبیه‌سازی جفت‌شده برای مقایسه میانگین ± انحراف معیار زمان بقا (R₁ < 0.50) بین فیلتر سریع و کند.",
+                    gdTool3: "خروجی داده و شکل: ذخیره سری‌های زمانی با فرمت CSV، ذخیره یا کپی تنظیمات و شاخص‌ها با فرمت JSON، و ذخیره برداری نمودار R₁/R₂ با فرمت SVG."
+                }
+            };
+
+            let currentLang = 'en';
+
+            function applyLanguage(lang) {
+                currentLang = lang;
+                document.documentElement.lang = lang;
+                document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+                document.getElementById('langToggleLabel').textContent = lang === 'en' ? 'فارسی (FA)' : 'English (EN)';
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (I18N[lang][key]) el.textContent = I18N[lang][key];
+                });
+                document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                    const key = el.getAttribute('data-i18n-title');
+                    if (I18N[lang][key]) el.setAttribute('title', I18N[lang][key]);
+                });
+                syncPlayButtonsUI();
+                updateLiveNote();
+            }
+
+            function showToast(msg) {
+                const box = document.getElementById('toastBox');
+                const content = document.getElementById('toastContent');
+                content.textContent = msg;
+                box.classList.remove('opacity-0');
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2300);
+            }
+
+            /* =====================================================================
+             * 2. DETERMINISTIC MULBERRY32 PRNG
+             * ===================================================================== */
+            function mulberry32(seed) {
+                let a = seed >>> 0;
+                return function () {
+                    a |= 0; a = (a + 0x6D2B79F5) | 0;
+                    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                };
+            }
+
+            let rng = mulberry32(42026);
+            function gaussianRandom(randFn = rng) {
+                let u = 0, v = 0;
+                while (u === 0) u = randFn();
+                while (v === 0) v = randFn();
+                return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+            }
+
+            function reseedRNGIfLocked() {
+                const locked = document.getElementById('chkLockSeed').checked;
+                if (!locked) {
+                    const nextSeed = Math.floor(Math.random() * 999999);
+                    document.getElementById('inputSeed').value = nextSeed;
+                    rng = mulberry32(nextSeed);
+                } else {
+                    const seed = parseInt(document.getElementById('inputSeed').value, 10) || 42026;
+                    rng = mulberry32(seed);
+                }
+            }
+
+            const HIST_LEN = 220;
+
+            function sampleOmega(baseOmega, deltaOmega, dist, randFn = rng) {
+                if (dist === 'gaussian') {
+                    // Gaussian distribution centered at omega0 with std = deltaOmega / 2
+                    return Math.max(0.1, baseOmega + gaussianRandom(randFn) * (deltaOmega * 0.5));
+                }
+                return Math.max(0.1, baseOmega + (randFn() - 0.5) * deltaOmega);
+            }
+
+            function createEnsemble(N, tau, J, noise, mode, seedPhases, seedOmegas, randFn = rng) {
+                const theta = new Float64Array(N);
+                const omega = new Float64Array(N);
+                const adapt = new Float64Array(N);
+                let sc = 0, ss = 0, sc2 = 0, ss2 = 0;
+                const dOmegaEl = document.getElementById('sliderDeltaOmega');
+                const deltaOmega = dOmegaEl ? parseFloat(dOmegaEl.value) : 0.10;
+                const omega0El = document.getElementById('sliderOmega0');
+                const baseOmega = omega0El ? parseFloat(omega0El.value) : 2.0;
+                const distEl = document.getElementById('selectFreqDist');
+                const freqDist = distEl ? distEl.value : 'uniform';
+
+                for (let i = 0; i < N; i++) {
+                    if (seedPhases) {
+                        theta[i] = seedPhases[i];
+                    } else if (mode === 'sync') {
+                        theta[i] = (randFn() - 0.5) * 0.10; // epsilon = 0.05 rad
+                    } else {
+                        theta[i] = randFn() * Math.PI * 2;
+                    }
+                    omega[i] = seedOmegas ? seedOmegas[i] : sampleOmega(baseOmega, deltaOmega, freqDist, randFn);
+                    adapt[i] = 0;
+                    sc += Math.cos(theta[i]); ss += Math.sin(theta[i]);
+                    sc2 += Math.cos(2 * theta[i]); ss2 += Math.sin(2 * theta[i]);
+                }
+                const R0 = Math.hypot(sc / N, ss / N);
+                const R20 = Math.hypot(sc2 / N, ss2 / N);
+                return {
+                    N, tau, J, noise,
+                    theta, omega, adapt,
+                    rawX: sc / N, rawY: ss / N,
+                    filtX: sc / N, filtY: ss / N,
+                    R: R0, R2: R20, R3: 0, R4: 0, phaseLag: 0,
+                    histR: new Array(HIST_LEN).fill(R0),
+                    histR2: new Array(HIST_LEN).fill(R20),
+                    desyncTime: null,
+                    commonOU: 0,
+                    lastF1: 0, lastF2: 0, lastFn: 0
+                };
+            }
+
+            function stepEnsemble(ens, dt, sharedNoiseVec, currentTime, h2Weight, draggedIdx = -1, draggedAngle = 0) {
+                const { N, theta, omega, adapt, J, tau, noise } = ens;
+                const sqrtDt = Math.sqrt(dt);
+                const rho = sim.rho || 0;
+                const commonXi = sharedNoiseVec ? sharedNoiseVec[N] : gaussianRandom();
+                // Exact stationary Ornstein–Uhlenbeck update (τ_η = 0.12 s, Sec. 5.1) for smooth correlated forcing
+                const tauEta = 0.12;
+                const ouDecay = Math.exp(-dt / tauEta);
+                ens.commonOU = (ens.commonOU || 0) * ouDecay + Math.sqrt(1 - ouDecay * ouDecay) * commonXi;
+                const wCommon = Math.sqrt(rho);
+                const wIndep = Math.sqrt(Math.max(0, 1 - rho));
+
+                let sc = 0, ss = 0, sc2 = 0, ss2 = 0, sc3 = 0, ss3 = 0, sc4 = 0, ss4 = 0;
+                for (let i = 0; i < N; i++) {
+                    const th = theta[i];
+                    sc += Math.cos(th); ss += Math.sin(th);
+                    sc2 += Math.cos(2 * th); ss2 += Math.sin(2 * th);
+                    sc3 += Math.cos(3 * th); ss3 += Math.sin(3 * th);
+                    sc4 += Math.cos(4 * th); ss4 += Math.sin(4 * th);
+                }
+                ens.rawX = sc / N; ens.rawY = ss / N;
+                ens.R = Math.min(1, Math.hypot(ens.rawX, ens.rawY));
+                ens.R2 = Math.min(1, Math.hypot(sc2 / N, ss2 / N));
+                ens.R3 = Math.min(1, Math.hypot(sc3 / N, ss3 / N));
+                ens.R4 = Math.min(1, Math.hypot(sc4 / N, ss4 / N));
+
+                const alpha = Math.min(0.95, dt / Math.max(0.03, tau));
+                ens.filtX += alpha * (ens.rawX - ens.filtX);
+                ens.filtY += alpha * (ens.rawY - ens.filtY);
+
+                const filtMag = Math.hypot(ens.filtX, ens.filtY);
+                const filtAngle = Math.atan2(ens.filtY, ens.filtX);
+                const rawAngle = Math.atan2(ens.rawY, ens.rawX);
+                let lag = rawAngle - filtAngle;
+                while (lag > Math.PI) lag -= Math.PI * 2;
+                while (lag < -Math.PI) lag += Math.PI * 2;
+                ens.phaseLag = lag;
+                const psi2 = 0.5 * Math.atan2(ss2 / N, sc2 / N);
+
+                let sumF1 = 0, sumF2 = 0, sumFn = 0;
+                // Slow filter (large τ) dampens effective high-frequency noise & resists rapid 2-cluster fracture
+                const fastFactor = J < 0 ? (1.0 / (0.35 + tau)) : 0.05;
+                const effNoise = noise / (1.0 + 0.55 * tau);
+
+                for (let i = 0; i < N; i++) {
+                    if (i === draggedIdx) {
+                        theta[i] = draggedAngle;
+                        continue;
+                    }
+                    const th = theta[i];
+                    adapt[i] += (dt / 0.85) * (Math.sin(th) - adapt[i]);
+
+                    const f1 = J * filtMag * Math.sin(filtAngle - th);
+                    const f2 = J < 0 ? h2Weight * Math.abs(J) * 0.75 * fastFactor * ens.R2 * Math.sin(2 * (psi2 - th)) : 0;
+                    const indepXi = sharedNoiseVec ? sharedNoiseVec[i] : gaussianRandom();
+                    const fnCommon = wCommon * effNoise * ens.commonOU * dt * 2.2;
+                    const fnIndep = wIndep * effNoise * sqrtDt * indepXi;
+
+                    sumF1 += Math.abs(f1);
+                    sumF2 += Math.abs(f2);
+                    sumFn += Math.abs(effNoise * 0.65);
+
+                    let dTh = (omega[i] - 0.20 * adapt[i] + f1 + f2) * dt + fnCommon + fnIndep;
+                    if (dTh > 0.45) dTh = 0.45;
+                    if (dTh < -0.45) dTh = -0.45;
+                    theta[i] = (th + dTh) % (Math.PI * 2);
+                    if (theta[i] < 0) theta[i] += Math.PI * 2;
+                }
+
+                ens.lastF1 = sumF1 / N;
+                ens.lastF2 = sumF2 / N;
+                ens.lastFn = sumFn / N;
+
+                ens.histR.push(ens.R);
+                ens.histR.shift();
+                ens.histR2.push(ens.R2);
+                ens.histR2.shift();
+
+                if (ens.desyncTime === null && ens.R < 0.50) {
+                    ens.desyncTime = currentTime;
+                }
+            }
+
+            /* =====================================================================
+             * 3. CORE SIMULATION STATE & CANVASES
+             * ===================================================================== */
+            const sim = {
+                N: 40,
+                t: 0,
+                dt: 0.025,
+                running: true,
+                speed: 1.0,
+                activeTab: 'tab1',
+                viewMode: 'circle',
+                presentMode: false,
+                h2Weight: 1.20,
+                rho: 0.00,
+                omega0: 2.00,
+                deltaOmega: 0.10,
+                freqDist: 'uniform',
+                shockStrength: 1.57,
+                main: null,
+                raceFast: null,
+                raceSlow: null,
+                histRaw: new Array(HIST_LEN).fill(1),
+                histFilt: new Array(HIST_LEN).fill(1),
+                histErr: new Array(HIST_LEN).fill(0),
+                eventMarkers: [],
+                tickCount: 0,
+                dragIdx: -1,
+                dragAngle: 0,
+                scenario: { active: null, elapsed: 0, duration: 0, kicked: false, lastShock: 0 }
+            };
+
+            const canvases = {
+                circle: document.getElementById('canvasCircle'),
+                r12: document.getElementById('canvasR12Timeline'),
+                lambda: document.getElementById('canvasLambdaCurve'),
+                timeSeries: document.getElementById('canvasTimeSeries'),
+                raceFast: document.getElementById('canvasRaceFast'),
+                raceSlow: document.getElementById('canvasRaceSlow'),
+                survival: document.getElementById('canvasSurvival'),
+                phaseMap: document.getElementById('canvasPhaseMap')
+            };
+
+            const ctxs = {};
+            Object.keys(canvases).forEach(k => {
+                ctxs[k] = canvases[k].getContext('2d');
+            });
+
+            function resizeAllCanvases() {
+                const dpr = window.devicePixelRatio || 1;
+                Object.keys(canvases).forEach(k => {
+                    const c = canvases[k];
+                    const rect = c.parentElement.getBoundingClientRect();
+                    if (rect.width < 10 || rect.height < 10) return;
+                    c.width = Math.floor(rect.width * dpr);
+                    c.height = Math.floor(rect.height * dpr);
+                    ctxs[k].setTransform(dpr, 0, 0, dpr, 0, 0);
+                });
+            }
+            window.addEventListener('resize', resizeAllCanvases);
+
+            function setSlider(id, val, labelId, fmt) {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+                const lbl = document.getElementById(labelId);
+                if (lbl) lbl.textContent = fmt(val);
+            }
+
+            // Analytic transverse Floquet rate proxy λ⊥(τ) matching paper Fig. 1 (zero ~0.62s, optimum ~1.10s, O(1/τ) tail)
+            function computeTransverseLambda(tau, J) {
+                if (J >= 0) return -0.18 * J / (1.0 + 0.6 * tau);
+                const absJ = Math.abs(J);
+                const c1 = 0.085 * absJ / (1.0 + 2.4 * tau * tau);
+                const c2 = -0.072 * absJ * (tau / (0.35 + tau * tau));
+                return c1 + c2;
+            }
+
+            function resampleAllOmegas() {
+                const list = [sim.main, sim.raceFast, sim.raceSlow].filter(Boolean);
+                if (!list.length) return;
+                const sharedOmegas = new Float64Array(sim.N);
+                for (let i = 0; i < sim.N; i++) {
+                    sharedOmegas[i] = sampleOmega(sim.omega0, sim.deltaOmega, sim.freqDist);
+                }
+                list.forEach(ens => {
+                    for (let i = 0; i < sim.N; i++) ens.omega[i] = sharedOmegas[i];
+                });
+            }
+
+            function resetAll(mode = 'sync') {
+                reseedRNGIfLocked();
+                const J = parseFloat(document.getElementById('sliderJ').value);
+                const tau = parseFloat(document.getElementById('sliderTau').value);
+                const noise = parseFloat(document.getElementById('sliderNoise').value);
+
+                sim.t = 0;
+                sim.tickCount = 0;
+                sim.eventMarkers = [];
+                sim.main = createEnsemble(sim.N, tau, J, noise, mode);
+                sim.raceFast = createEnsemble(sim.N, 0.20, J, noise, mode, sim.main.theta, sim.main.omega);
+                sim.raceSlow = createEnsemble(sim.N, 2.50, J, noise, mode, sim.main.theta, sim.main.omega);
+                sim.histRaw.fill(sim.main.rawX);
+                sim.histFilt.fill(sim.main.filtX);
+                sim.histErr.fill(0);
+                audioState.prevThetas = new Float64Array(sim.main.theta);
+                updateLiveNote();
+            }
+
+            function syncPlayButtonsUI() {
+                const icon = sim.running ? '⏸' : '▶';
+                const text = sim.running ? I18N[currentLang].btnPause : I18N[currentLang].btnPlay;
+                document.getElementById('playPauseIcon').textContent = icon;
+                document.getElementById('playPauseText').textContent = text;
+                document.getElementById('mobPlayIcon').textContent = icon;
+                document.getElementById('mobPlayText').textContent = text;
+            }
+
+            function switchTab(tabId) {
+                sim.activeTab = tabId;
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+                const activeEl = document.getElementById(`tab-${tabId}`);
+                if (activeEl) activeEl.classList.remove('hidden');
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    const isAct = btn.dataset.tab === tabId;
+                    btn.className = `tab-btn px-3.5 py-2 border-b-2 font-semibold whitespace-nowrap cursor-pointer ${
+                        isAct ? 'active border-cyan-400 text-cyan-300' : 'border-transparent text-slate-400 hover:text-slate-200'
+                    }`;
+                });
+                setTimeout(resizeAllCanvases, 30);
+            }
+
+            function updateLiveNote() {
+                const el = document.getElementById('liveNoteText');
+                if (!el || !sim.main) return;
+                const { J, tau, noise, R, R2 } = sim.main;
+                const rho = sim.rho;
+                if (currentLang === 'en') {
+                    if (R2 > 0.72 && R < 0.35) {
+                        el.textContent = `Antiphase two-cluster state locked (R₁=${R.toFixed(2)}, R₂=${R2.toFixed(2)}). Cyan and amber subpopulations oscillate ~180° apart, attenuating the common field ripple—matching the 14:16 bistable attractor in Sec. 4.`;
+                    } else if (J < 0 && tau < 0.45) {
+                        el.textContent = `Fast inhibitory filtering (τ=${tau.toFixed(2)}s): strong ripple makes the synchronized state vulnerable to two-cluster splitting under perturbations or noise.`;
+                    } else if (J < 0 && tau >= 0.75 && tau <= 1.45) {
+                        el.textContent = `Near the optimal filter time (τ≈1.10s, λ⊥<0): higher harmonics counteract the destabilizing fundamental mode, maximizing cohesive linear attraction.`;
+                    } else if (J < 0 && tau > 1.8) {
+                        el.textContent = `Slow filtering (τ=${tau.toFixed(2)}s): smooths F(t) and improves static closure while increasing phase lag Δφ and delaying noise-induced geometric breakdown (Sec. 3.2 & 5.2).`;
+                    } else if (rho > 0.8 && noise > 0.05) {
+                        el.textContent = `High noise correlation (ρ=${rho.toFixed(2)}): common colored forcing preserves prepared synchrony without driving escape from a locked two-cluster attractor (Sec. 5.1).`;
+                    } else {
+                        el.textContent = `Active regime: J=${J.toFixed(2)}, τ=${tau.toFixed(2)}s, σ=${noise.toFixed(2)}, ρ=${rho.toFixed(2)}. Drag dots on the phase circle or trigger shocks to probe basin boundaries.`;
+                    }
+                } else {
+                    if (R2 > 0.72 && R < 0.35) {
+                        el.textContent = `وضعیت دوخوشه‌ای ضدفاز قفل شده است (R₁=${R.toFixed(2)}، R₂=${R2.toFixed(2)}). دو زیرجمعیت آبی و کهربایی با اختلاف ~۱۸۰ درجه نوسان می‌کنند و دامنه میدان مشترک را کاهش می‌دهند (بخش ۴ مقاله).`;
+                    } else if (J < 0 && tau < 0.45) {
+                        el.textContent = `فیلتر مهاری سریع (τ=${tau.toFixed(2)}s): تپش سریع میدان باعث آسیب‌پذیری همزمانی در برابر دوپاره‌شدن زیر شوک یا نویز می‌شود.`;
+                    } else if (J < 0 && tau >= 0.75 && tau <= 1.45) {
+                        el.textContent = `نزدیک زمان بهینه فیلتر (τ≈1.10s، λ⊥<0): هارمونیک‌های بالاتر بر هارمونیک اول ناپایدارکننده غلبه کرده و بیشترین چسبندگی خطی را ایجاد می‌کنند (بخش ۲.۲).`;
+                    } else if (J < 0 && tau > 1.8) {
+                        el.textContent = `فیلتر کند (τ=${tau.toFixed(2)}s): میدان F(t) را نرم‌تر کرده و بستار استاتیک را بهتر می‌کند، اما تأخیر فاز Δφ بیشتر شده و فروپاشی زیر نویز به تأخیر می‌افتد (بخش ۳.۲ و ۵.۲).`;
+                    } else if (rho > 0.8 && noise > 0.05) {
+                        el.textContent = `همبستگی نویز بالا (ρ=${rho.toFixed(2)}): نویز رنگی مشترک همزمانی آماده را حفظ می‌کند اما نمی‌تواند شبکه را از جاذب دوخوشه‌ای خارج کند (بخش ۵.۱).`;
+                    } else {
+                        el.textContent = `رژیم فعال: J=${J.toFixed(2)}، τ=${tau.toFixed(2)}s، σ=${noise.toFixed(2)}، ρ=${rho.toFixed(2)}. نقطه‌ها را روی دایره بکشید یا شوک اعمال کنید تا مرز حوضه جذب را ببینید.`;
+                    }
+                }
+            }
+
+            /* =====================================================================
+             * 4. SHOCKS, TWO-CLUSTER KICK & DIRECT MANIPULATION
+             * ===================================================================== */
+            function applyLocalizedShock(targetAngle = null) {
+                const mode = document.getElementById('selectShockCount').value;
+                let count = 1;
+                if (mode === '5') count = 5;
+                else if (mode === '10') count = 10;
+                else if (mode === 'half') count = Math.floor(sim.N / 2);
+                else if (mode === 'all') count = sim.N;
+
+                const indices = [];
+                if (targetAngle !== null) {
+                    let bestIdx = 0, bestDist = 1e9;
+                    for (let i = 0; i < sim.N; i++) {
+                        let d = Math.abs(sim.main.theta[i] - targetAngle);
+                        if (d > Math.PI) d = Math.PI * 2 - d;
+                        if (d < bestDist) { bestDist = d; bestIdx = i; }
+                    }
+                    indices.push(bestIdx);
+                } else {
+                    const pool = Array.from({ length: sim.N }, (_, i) => i);
+                    for (let k = 0; k < Math.min(count, sim.N); k++) {
+                        const pick = Math.floor(rng() * pool.length);
+                        indices.push(pool.splice(pick, 1)[0]);
+                    }
+                }
+
+                const delta = sim.shockStrength;
+                [sim.main, sim.raceFast, sim.raceSlow].forEach(ens => {
+                    if (!ens) return;
+                    indices.forEach(idx => {
+                        ens.theta[idx] = (ens.theta[idx] + delta) % (Math.PI * 2);
+                    });
+                });
+                sim.eventMarkers.push({ tick: sim.tickCount, type: 'shock' });
+                if (sim.eventMarkers.length > 30) sim.eventMarkers.shift();
+            }
+
+            function applyTwoClusterKick() {
+                const delta = sim.shockStrength;
+                const half = Math.floor(sim.N / 2);
+                for (let i = 0; i < sim.N; i++) {
+                    const shift = i < half ? delta : -delta;
+                    let th = (sim.main.theta[i] + shift) % (Math.PI * 2);
+                    if (th < 0) th += Math.PI * 2;
+                    sim.main.theta[i] = th;
+                }
+                sim.eventMarkers.push({ tick: sim.tickCount, type: 'split' });
+                if (sim.eventMarkers.length > 30) sim.eventMarkers.shift();
+            }
+
+            function getCirclePointerInfo(e) {
+                const rect = canvases.circle.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const cx = rect.width / 2;
+                const cy = rect.height / 2;
+                const radius = Math.min(rect.width, rect.height) * 0.38;
+                let ang = Math.atan2(cy - y, x - cx);
+                if (ang < 0) ang += Math.PI * 2;
+                return { x, y, cx, cy, radius, ang };
+            }
+
+            canvases.circle.addEventListener('pointerdown', e => {
+                if (sim.viewMode !== 'circle' || !sim.main) return;
+                const { x, y, cx, cy, radius, ang } = getCirclePointerInfo(e);
+                let hit = -1, bestD = 16;
+                for (let i = 0; i < sim.N; i++) {
+                    const ox = cx + Math.cos(sim.main.theta[i]) * radius;
+                    const oy = cy - Math.sin(sim.main.theta[i]) * radius;
+                    const d = Math.hypot(x - ox, y - oy);
+                    if (d < bestD) { bestD = d; hit = i; }
+                }
+                if (hit >= 0) {
+                    sim.dragIdx = hit;
+                    sim.dragAngle = ang;
+                    canvases.circle.setPointerCapture(e.pointerId);
+                } else {
+                    applyLocalizedShock(ang);
+                }
+            });
+            canvases.circle.addEventListener('pointermove', e => {
+                if (sim.dragIdx < 0) return;
+                const { ang } = getCirclePointerInfo(e);
+                sim.dragAngle = ang;
+            });
+            const endDrag = () => { sim.dragIdx = -1; };
+            canvases.circle.addEventListener('pointerup', endDrag);
+            canvases.circle.addEventListener('pointercancel', endDrag);
+            canvases.circle.addEventListener('dblclick', () => {
+                resetAll('sync');
+                showToast(currentLang === 'en' ? 'Reset to Cohesive Sync' : 'بازنشانی به حالت همزمان');
+            });
+
+            /* =====================================================================
+             * 5. AUTO-PLAY SCENARIOS (A, B, C)
+             * ===================================================================== */
+            function stopScenario() {
+                sim.scenario.active = null;
+                document.getElementById('scenBanner').classList.add('hidden');
+                document.getElementById('btnStopScenario').classList.add('hidden');
+            }
+
+            function startScenario(type) {
+                sim.running = true;
+                syncPlayButtonsUI();
+                sim.scenario = { active: type, elapsed: 0, duration: type === 'A' ? 18 : (type === 'B' ? 32 : 28), kicked: false, lastShock: 0 };
+                document.getElementById('scenBanner').classList.remove('hidden');
+                document.getElementById('btnStopScenario').classList.remove('hidden');
+
+                if (type === 'A') {
+                    switchTab('tab1');
+                    setSlider('sliderJ', -1.80, 'valJ', v => v.toFixed(2));
+                    setSlider('sliderTau', 0.15, 'valTau', v => `${v.toFixed(2)} s`);
+                    setSlider('sliderH2', 1.80, 'valH2', v => v.toFixed(2));
+                    setSlider('sliderNoise', 0.04, 'valNoise', v => v.toFixed(2));
+                    setSlider('sliderRho', 0.00, 'valRho', v => v.toFixed(2));
+                    sim.h2Weight = 1.80; sim.rho = 0.00;
+                    resetAll('sync');
+                } else if (type === 'B') {
+                    switchTab('tab2');
+                    setSlider('sliderJ', -1.50, 'valJ', v => v.toFixed(2));
+                    setSlider('sliderTau', 0.15, 'valTau', v => `${v.toFixed(2)} s`);
+                    setSlider('sliderH2', 0.90, 'valH2', v => v.toFixed(2));
+                    setSlider('sliderNoise', 0.12, 'valNoise', v => v.toFixed(2));
+                    setSlider('sliderRho', 0.00, 'valRho', v => v.toFixed(2));
+                    sim.h2Weight = 0.90; sim.rho = 0.00;
+                    resetAll('sync');
+                } else if (type === 'C') {
+                    switchTab('tab3');
+                    setSlider('sliderJ', -1.60, 'valJ', v => v.toFixed(2));
+                    setSlider('sliderH2', 1.40, 'valH2', v => v.toFixed(2));
+                    setSlider('sliderNoise', 0.78, 'valNoise', v => v.toFixed(2));
+                    setSlider('sliderRho', 0.00, 'valRho', v => v.toFixed(2));
+                    sim.h2Weight = 1.40; sim.rho = 0.00;
+                    resetAll('sync');
+                }
+            }
+
+            function updateScenario(dt) {
+                const sc = sim.scenario;
+                if (!sc.active) return;
+                sc.elapsed += dt;
+                const frac = Math.min(1, sc.elapsed / sc.duration);
+                document.getElementById('scenProgressBar').style.width = `${(frac * 100).toFixed(1)}%`;
+                document.getElementById('scenPct').textContent = `${Math.round(frac * 100)}%`;
+
+                const nar = document.getElementById('scenNarration');
+                if (sc.active === 'A') {
+                    if (!sc.kicked && sc.elapsed >= 2.0) {
+                        sc.kicked = true;
+                        applyTwoClusterKick();
+                    }
+                    nar.textContent = currentLang === 'en'
+                        ? (sc.kicked ? 'Scenario A: ±π/2 split applied — observe antiphase locking (R₁ → 0, R₂ → 1).' : 'Scenario A: Starting synchronized at fast τ=0.15s — split kick incoming at t=2s...')
+                        : (sc.kicked ? 'سناریو الف: شوک ±π/2 اعمال شد — قفل شدن دو خوشه ضدفاز (R₁ → 0, R₂ → 1) را ببینید.' : 'سناریو الف: شروع همزمان در τ=0.15s — شوک دوپاره‌ساز در t=2s اعمال می‌شود...');
+                } else if (sc.active === 'B') {
+                    const tau = 0.15 + frac * (2.50 - 0.15);
+                    setSlider('sliderTau', tau, 'valTau', v => `${v.toFixed(2)} s`);
+                    sim.main.tau = tau;
+                    nar.textContent = currentLang === 'en'
+                        ? `Scenario B: Sweeping τ = ${tau.toFixed(2)} s — F(t) gets smoother while phase lag Δφ grows.`
+                        : `سناریو ب: جاروب τ = ${tau.toFixed(2)} s — موج F(t) نرم‌تر شده و تأخیر فاز Δφ بیشتر می‌شود.`;
+                } else if (sc.active === 'C') {
+                    if (sc.elapsed - sc.lastShock >= 4.0) {
+                        sc.lastShock = sc.elapsed;
+                        applyLocalizedShock();
+                    }
+                    nar.textContent = currentLang === 'en'
+                        ? 'Scenario C: Survival Race under shared noise (σ=0.78) + periodic shocks — Slow τ=2.5s resists breakdown longer.'
+                        : 'سناریو ج: مسابقه بقا زیر نویز مشترک (σ=0.78) و شوک‌های دوره‌ای — فیلتر کند τ=2.5s دیرتر از هم می‌پاشد.';
+                }
+
+                if (sc.elapsed >= sc.duration) {
+                    stopScenario();
+                }
+            }
+
+            /* =====================================================================
+             * 6. WEB AUDIO SONIFICATION ENGINE (6 MODES)
+             * ===================================================================== */
+            const audioState = {
+                mode: 'off',
+                ctx: null,
+                master: null,
+                noiseBuf: null,
+                sumOsc: null,
+                sumGain: null,
+                sumFilter: null,
+                prevThetas: null,
+                prevRawAng: 0,
+                prevFiltAng: 0
+            };
+
+            function ensureAudioContext() {
+                if (!audioState.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return false;
+                    audioState.ctx = new AudioCtx();
+                    audioState.master = audioState.ctx.createGain();
+                    audioState.master.gain.value = 0.28;
+                    audioState.master.connect(audioState.ctx.destination);
+
+                    // Short white-noise buffer for clap bursts
+                    const sr = audioState.ctx.sampleRate;
+                    const len = Math.floor(sr * 0.08);
+                    audioState.noiseBuf = audioState.ctx.createBuffer(1, len, sr);
+                    const data = audioState.noiseBuf.getChannelData(0);
+                    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.015));
+                }
+                if (audioState.ctx.state === 'suspended') audioState.ctx.resume();
+                return true;
+            }
+
+            function stopSumVoice() {
+                if (audioState.sumOsc) {
+                    try { audioState.sumOsc.stop(); audioState.sumOsc.disconnect(); } catch (_) {}
+                    audioState.sumOsc = null;
+                    audioState.sumGain = null;
+                    audioState.sumFilter = null;
+                }
+            }
+
+            function triggerTone(freq, dur, vol, type = 'sine') {
+                if (!audioState.ctx) return;
+                const now = audioState.ctx.currentTime;
+                const osc = audioState.ctx.createOscillator();
+                const g = audioState.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                g.gain.setValueAtTime(0.001, now);
+                g.gain.exponentialRampToValueAtTime(Math.max(0.002, vol), now + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+                osc.connect(g);
+                g.connect(audioState.master);
+                osc.start(now);
+                osc.stop(now + dur + 0.02);
+            }
+
+            function triggerClap(vol, filtered = false, tau = 1.1, delaySec = 0) {
+                if (!audioState.ctx || !audioState.noiseBuf) return;
+                const now = audioState.ctx.currentTime + Math.max(0, Math.min(0.45, delaySec));
+                const src = audioState.ctx.createBufferSource();
+                src.buffer = audioState.noiseBuf;
+                const bp = audioState.ctx.createBiquadFilter();
+                bp.type = filtered ? 'lowpass' : 'bandpass';
+                bp.frequency.setValueAtTime(filtered ? Math.max(260, 1400 / (0.6 + tau)) : 1250, now);
+                bp.Q.value = filtered ? 0.9 : 1.4;
+                const g = audioState.ctx.createGain();
+                g.gain.setValueAtTime(Math.min(0.75, vol), now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + (filtered ? 0.09 : 0.055));
+                src.connect(bp);
+                bp.connect(g);
+                g.connect(audioState.master);
+                src.start(now);
+            }
+
+            function setAudioMode(mode) {
+                audioState.mode = mode;
+                stopSumVoice();
+                const iconMap = { off: '🔇', clap: '👏', clapEcho: '🏛️', dual: '⚖️', sum: '🎛️', sumFilt: '🎧' };
+                const labelMap = {
+                    off: currentLang === 'en' ? 'Off' : 'خاموش',
+                    clap: currentLang === 'en' ? 'Clap' : 'دست‌زدن',
+                    clapEcho: currentLang === 'en' ? 'Echo' : 'پژواک',
+                    dual: currentLang === 'en' ? 'Lag' : 'تأخیر',
+                    sum: currentLang === 'en' ? 'Sum' : 'برآیند',
+                    sumFilt: currentLang === 'en' ? 'Filt Sum' : 'فیلتر'
+                };
+                document.getElementById('audioIcon').textContent = iconMap[mode] || '🔇';
+                document.getElementById('audioModeLabel').textContent = labelMap[mode] || 'Off';
+                document.getElementById('audioMenu').classList.add('hidden');
+
+                if (mode !== 'off' && ensureAudioContext()) {
+                    if (mode === 'sum' || mode === 'sumFilt') {
+                        const osc = audioState.ctx.createOscillator();
+                        const flt = audioState.ctx.createBiquadFilter();
+                        const g = audioState.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.value = 220;
+                        flt.type = 'lowpass';
+                        flt.frequency.value = mode === 'sumFilt' ? 500 : 2400;
+                        g.gain.value = 0.02;
+                        osc.connect(flt); flt.connect(g); g.connect(audioState.master);
+                        osc.start();
+                        audioState.sumOsc = osc;
+                        audioState.sumFilter = flt;
+                        audioState.sumGain = g;
+                    }
+                }
+            }
+
+            function updateAudioStep(ens) {
+                if (audioState.mode === 'off' || !audioState.ctx || !ens) return;
+                const mode = audioState.mode;
+                if (mode === 'clap' || mode === 'clapEcho') {
+                    if (!audioState.prevThetas || audioState.prevThetas.length !== ens.N) {
+                        audioState.prevThetas = new Float64Array(ens.theta);
+                        return;
+                    }
+                    let crossings = 0;
+                    for (let i = 0; i < ens.N; i++) {
+                        if (audioState.prevThetas[i] > 5.0 && ens.theta[i] < 1.2) crossings++;
+                        audioState.prevThetas[i] = ens.theta[i];
+                    }
+                    if (crossings > 0) {
+                        const vol = Math.min(0.7, 0.07 + (crossings / ens.N) * 0.65);
+                        if (mode === 'clap') {
+                            triggerClap(vol, false, ens.tau, 0);
+                        } else {
+                            const lagDelay = Math.abs(ens.phaseLag) * 0.14 + 0.03 * ens.tau;
+                            triggerClap(vol * 0.85, true, ens.tau, lagDelay);
+                            triggerClap(vol * 0.35, true, ens.tau * 1.4, lagDelay + 0.14);
+                        }
+                    }
+                } else if (mode === 'dual') {
+                    let rawAng = Math.atan2(ens.rawY, ens.rawX);
+                    if (rawAng < 0) rawAng += Math.PI * 2;
+                    let filtAng = Math.atan2(ens.filtY, ens.filtX);
+                    if (filtAng < 0) filtAng += Math.PI * 2;
+                    if (audioState.prevRawAng > 5.0 && rawAng < 1.2) {
+                        triggerTone(880, 0.06, 0.25 * Math.max(0.2, ens.R), 'triangle');
+                    }
+                    if (audioState.prevFiltAng > 5.0 && filtAng < 1.2) {
+                        const fMag = Math.hypot(ens.filtX, ens.filtY);
+                        triggerTone(170, 0.16, 0.38 * Math.max(0.2, fMag), 'sine');
+                    }
+                    audioState.prevRawAng = rawAng;
+                    audioState.prevFiltAng = filtAng;
+                } else if ((mode === 'sum' || mode === 'sumFilt') && audioState.sumOsc) {
+                    const now = audioState.ctx.currentTime;
+                    const mag = mode === 'sum' ? ens.R : Math.hypot(ens.filtX, ens.filtY);
+                    const baseFreq = 110 + sim.omega0 * 55 + (mode === 'sum' ? ens.rawY * 35 : ens.filtY * 35);
+                    audioState.sumOsc.frequency.setTargetAtTime(Math.max(80, baseFreq), now, 0.04);
+                    audioState.sumGain.gain.setTargetAtTime(0.015 + mag * 0.22, now, 0.05);
+                    if (mode === 'sumFilt') {
+                        audioState.sumFilter.frequency.setTargetAtTime(Math.max(220, 1600 / (0.5 + ens.tau)), now, 0.06);
+                    }
+                }
+            }
+
+            document.getElementById('btnAudioToggle').addEventListener('click', e => {
+                e.stopPropagation();
+                document.getElementById('audioMenu').classList.toggle('hidden');
+            });
+            document.addEventListener('click', () => document.getElementById('audioMenu').classList.add('hidden'));
+            document.querySelectorAll('.audio-opt').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    setAudioMode(btn.dataset.audio);
+                });
+            });
+
+            /* =====================================================================
+             * 7. CANVAS RENDERING FUNCTIONS
+             * ===================================================================== */
+            function drawPhaseCircle(canvas, ctx, ens, isMini = false) {
+                if (!ens) return;
+                const w = canvas.clientWidth;
+                const h = canvas.clientHeight;
+                if (w < 10 || h < 10) return;
+                const cx = w / 2;
+                const cy = h / 2;
+                const radius = Math.min(w, h) * 0.38;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Boat Crew Metaphor View (Tab 1 main circle only)
+                if (!isMini && sim.viewMode === 'boat') {
+                    const hullW = w * 0.28;
+                    const hullH = h * 0.78;
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, hullW * 0.52, hullH * 0.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Central drummer pulsing with F(t)
+                    const fMag = Math.hypot(ens.filtX, ens.filtY);
+                    const pulse = 8 + 7 * fMag * (0.5 + 0.5 * Math.sin(Math.atan2(ens.filtY, ens.filtX)));
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, pulse + 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Oars along port (cyan) and starboard (amber)
+                    const pairs = Math.min(16, Math.floor(ens.N / 2));
+                    for (let i = 0; i < pairs; i++) {
+                        const yPos = cy - hullH * 0.38 + (i / (pairs - 1)) * hullH * 0.76;
+                        const thL = ens.theta[i];
+                        const thR = ens.theta[i + Math.floor(ens.N / 2)];
+                        const oarLen = w * 0.24;
+
+                        // Port oar (cyan)
+                        const sweepL = Math.sin(thL) * 0.65;
+                        ctx.strokeStyle = '#22d3ee';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - hullW * 0.36, yPos);
+                        ctx.lineTo(cx - hullW * 0.36 - Math.cos(sweepL) * oarLen, yPos + Math.sin(sweepL) * oarLen);
+                        ctx.stroke();
+
+                        // Starboard oar (amber)
+                        const sweepR = Math.sin(thR) * 0.65;
+                        ctx.strokeStyle = '#f59e0b';
+                        ctx.beginPath();
+                        ctx.moveTo(cx + hullW * 0.36, yPos);
+                        ctx.lineTo(cx + hullW * 0.36 + Math.cos(sweepR) * oarLen, yPos + Math.sin(sweepR) * oarLen);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                    return;
+                }
+
+                // Standard Unit Phase Circle
+                ctx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
+                ctx.lineWidth = 1.2;
+                [0.5, 1].forEach(r => {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius * r, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+
+                ctx.beginPath();
+                ctx.moveTo(cx - radius * 1.08, cy); ctx.lineTo(cx + radius * 1.08, cy);
+                ctx.moveTo(cx, cy - radius * 1.08); ctx.lineTo(cx, cy + radius * 1.08);
+                ctx.stroke();
+
+                // Raw Mean Field M(t) dashed amber arrow
+                const rx = cx + ens.rawX * radius;
+                const ry = cy - ens.rawY * radius;
+                ctx.save();
+                ctx.setLineDash([4, 3]);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(rx, ry);
+                ctx.stroke();
+                ctx.restore();
+
+                // Filtered Mean Field F(t) solid cyan arrow
+                const fx = cx + ens.filtX * radius;
+                const fy = cy - ens.filtY * radius;
+                ctx.save();
+                ctx.strokeStyle = '#22d3ee';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#22d3ee';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(fx, fy);
+                ctx.stroke();
+                ctx.fillStyle = '#22d3ee';
+                ctx.beginPath();
+                ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // Oscillator dots (Cyan half A vs Amber half B)
+                const half = Math.floor(ens.N / 2);
+                const rDot = isMini ? 3.2 : 4.3;
+                for (let i = 0; i < ens.N; i++) {
+                    const th = ens.theta[i];
+                    const ox = cx + Math.cos(th) * radius;
+                    const oy = cy - Math.sin(th) * radius;
+                    ctx.fillStyle = i < half ? '#22d3ee' : '#f59e0b';
+                    ctx.beginPath();
+                    ctx.arc(ox, oy, (!isMini && i === sim.dragIdx) ? 7 : rDot, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function drawR12Timeline() {
+                const c = canvases.r12, ctx = ctxs.r12;
+                const w = c.clientWidth, h = c.clientHeight;
+                if (w < 10 || h < 10 || !sim.main) return;
+                const padL = 28, padR = 8, padT = 8, padB = 18;
+                const pw = w - padL - padR, ph = h - padT - padB;
+                ctx.clearRect(0, 0, w, h);
+
+                ctx.strokeStyle = 'rgba(30, 41, 59, 0.85)';
+                ctx.lineWidth = 1;
+                [0, 0.5, 1].forEach(v => {
+                    const y = padT + (1 - v) * ph;
+                    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+                    ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono, monospace';
+                    ctx.fillText(v.toFixed(1), 2, y + 3);
+                });
+
+                // Shock / Split event markers
+                sim.eventMarkers.forEach(ev => {
+                    const age = sim.tickCount - ev.tick;
+                    if (age < 0 || age >= HIST_LEN) return;
+                    const x = padL + ((HIST_LEN - 1 - age) / (HIST_LEN - 1)) * pw;
+                    ctx.save();
+                    ctx.setLineDash([4, 3]);
+                    ctx.strokeStyle = ev.type === 'split' ? 'rgba(244, 63, 94, 0.75)' : 'rgba(245, 158, 11, 0.75)';
+                    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+                    ctx.restore();
+                });
+
+                const plot = (arr, color) => {
+                    ctx.strokeStyle = color; ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let i = 0; i < arr.length; i++) {
+                        const x = padL + (i / (arr.length - 1)) * pw;
+                        const y = padT + (1 - arr[i]) * ph;
+                        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                };
+                plot(sim.main.histR, '#22d3ee');
+                plot(sim.main.histR2, '#f59e0b');
+            }
+
+            function drawLambdaCurve() {
+                const c = canvases.lambda, ctx = ctxs.lambda;
+                const w = c.clientWidth, h = c.clientHeight;
+                if (w < 10 || h < 10 || !sim.main) return;
+                const padL = 34, padR = 12, padT = 10, padB = 20;
+                const pw = w - padL - padR, ph = h - padT - padB;
+                ctx.clearRect(0, 0, w, h);
+
+                const J = sim.main.J;
+                const yMin = -0.14, yMax = 0.14;
+                const mapX = t => padL + ((t - 0.05) / (3.5 - 0.05)) * pw;
+                const mapY = lam => padT + (1 - (lam - yMin) / (yMax - yMin)) * ph;
+                const zeroY = mapY(0);
+
+                // Emerald stable zone below zero
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
+                ctx.fillRect(padL, zeroY, pw, padT + ph - zeroY);
+
+                // Zero reference line
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(w - padR, zeroY); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Curve
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                const steps = 80;
+                for (let i = 0; i <= steps; i++) {
+                    const tau = 0.05 + (i / steps) * (3.5 - 0.05);
+                    const lam = Math.max(yMin, Math.min(yMax, computeTransverseLambda(tau, J)));
+                    const x = mapX(tau), y = mapY(lam);
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Live dot at current τ
+                const curLam = Math.max(yMin, Math.min(yMax, computeTransverseLambda(sim.main.tau, J)));
+                const dx = mapX(sim.main.tau), dy = mapY(curLam);
+                ctx.fillStyle = curLam < 0 ? '#22d3ee' : '#f43f5e';
+                ctx.beginPath(); ctx.arc(dx, dy, 5, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono, monospace';
+                ctx.fillText('0.0', 6, zeroY + 3);
+                ctx.fillText('τ=0.05', padL, h - 4);
+                ctx.fillText('1.10s', mapX(1.10) - 14, h - 4);
+                ctx.fillText('3.50s', w - padR - 30, h - 4);
+            }
+
+            function drawTimeSeries() {
+                const c = canvases.timeSeries, ctx = ctxs.timeSeries;
+                const w = c.clientWidth, h = c.clientHeight;
+                if (w < 10 || h < 10) return;
+                const midY = h / 2, amp = h * 0.40;
+                ctx.clearRect(0, 0, w, h);
+
+                ctx.strokeStyle = 'rgba(30, 41, 59, 0.85)';
+                ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+                const drawLine = (arr, color, lw, dashed = false) => {
+                    ctx.save();
+                    ctx.strokeStyle = color; ctx.lineWidth = lw;
+                    if (dashed) ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    for (let i = 0; i < arr.length; i++) {
+                        const x = (i / (arr.length - 1)) * w;
+                        const y = midY - arr[i] * amp;
+                        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                };
+                drawLine(sim.histRaw, '#f59e0b', 1.8, true);
+                drawLine(sim.histFilt, '#22d3ee', 2.6, false);
+                drawLine(sim.histErr, 'rgba(139, 92, 246, 0.85)', 1.5, true);
+            }
+
+            function drawSurvival() {
+                const c = canvases.survival, ctx = ctxs.survival;
+                const w = c.clientWidth, h = c.clientHeight;
+                if (w < 10 || h < 10 || !sim.raceFast || !sim.raceSlow) return;
+                const padL = 28, padR = 8, padT = 8, padB = 16;
+                const pw = w - padL - padR, ph = h - padT - padB;
+                ctx.clearRect(0, 0, w, h);
+
+                // Survival threshold R1 = 0.50
+                const yHalf = padT + 0.5 * ph;
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath(); ctx.moveTo(padL, yHalf); ctx.lineTo(w - padR, yHalf); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono, monospace';
+                ctx.fillText('0.5', 4, yHalf + 3);
+
+                const plot = (arr, color) => {
+                    ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    for (let i = 0; i < arr.length; i++) {
+                        const x = padL + (i / (arr.length - 1)) * pw;
+                        const y = padT + (1 - arr[i]) * ph;
+                        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                };
+                plot(sim.raceFast.histR, '#f43f5e');
+                plot(sim.raceSlow.histR, '#10b981');
+            }
+
+            function classifyPhaseMapCell(tau, sigma, J) {
+                if (sigma > 0.65 + 0.22 * tau) return 'disordered';
+                if (J < 0 && tau < 0.55 && sigma < 0.65) return 'split';
+                return 'cohesive';
+            }
+
+            function drawPhaseMap() {
+                const c = canvases.phaseMap, ctx = ctxs.phaseMap;
+                const w = c.clientWidth, h = c.clientHeight;
+                if (w < 10 || h < 10 || !sim.main) return;
+                const padL = 32, padR = 10, padT = 8, padB = 20;
+                const pw = w - padL - padR, ph = h - padT - padB;
+                ctx.clearRect(0, 0, w, h);
+
+                const cols = 32, rows = 18;
+                const cw = pw / cols, ch = ph / rows;
+                for (let ix = 0; ix < cols; ix++) {
+                    const tau = 0.05 + ((ix + 0.5) / cols) * (3.5 - 0.05);
+                    for (let iy = 0; iy < rows; iy++) {
+                        const sigma = ((rows - 1 - iy + 0.5) / rows) * 1.5;
+                        const cls = classifyPhaseMapCell(tau, sigma, sim.main.J);
+                        ctx.fillStyle = cls === 'cohesive' ? 'rgba(16, 185, 129, 0.36)' : (cls === 'split' ? 'rgba(245, 158, 11, 0.38)' : 'rgba(244, 63, 94, 0.36)');
+                        ctx.fillRect(padL + ix * cw, padT + iy * ch, cw + 0.6, ch + 0.6);
+                    }
+                }
+
+                // Current (τ, σ) crosshair
+                const cx = padL + ((sim.main.tau - 0.05) / (3.5 - 0.05)) * pw;
+                const cy = padT + (1 - sim.main.noise / 1.5) * ph;
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono, monospace';
+                ctx.fillText('σ=1.5', 2, padT + 10);
+                ctx.fillText('σ=0', 8, padT + ph);
+                ctx.fillText('τ=0.05', padL, h - 4);
+                ctx.fillText('τ=3.50s', w - padR - 42, h - 4);
+            }
+
+            canvases.phaseMap.addEventListener('click', e => {
+                const rect = canvases.phaseMap.getBoundingClientRect();
+                const padL = 32, padR = 10, padT = 8, padB = 20;
+                const pw = rect.width - padL - padR, ph = rect.height - padT - padB;
+                const fx = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / pw));
+                const fy = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top - padT) / ph));
+                const tau = Number((0.05 + fx * (3.5 - 0.05)).toFixed(2));
+                const sigma = Number((fy * 1.5).toFixed(2));
+                const zone = classifyPhaseMapCell(tau, sigma, sim.main.J);
+
+                stopScenario();
+                setSlider('sliderTau', tau, 'valTau', v => `${v.toFixed(2)} s`);
+                setSlider('sliderNoise', sigma, 'valNoise', v => v.toFixed(2));
+                switchTab('tab1');
+
+                if (zone === 'split') {
+                    resetAll('random');
+                    showToast(currentLang === 'en' ? `2-Cluster zone (τ=${tau}s, σ=${sigma}): started from random phases.` : `ناحیه دودسته (τ=${tau}s, σ=${sigma}): شروع از فاز تصادفی.`);
+                } else if (zone === 'disordered') {
+                    resetAll('sync');
+                    showToast(currentLang === 'en' ? `Disordered zone (τ=${tau}s, σ=${sigma}): started from sync.` : `ناحیه بی‌نظم (τ=${tau}s, σ=${sigma}): شروع از حالت همزمان.`);
+                } else {
+                    resetAll('sync');
+                    const half = Math.floor(sim.N / 2);
+                    for (let i = 0; i < sim.N; i++) {
+                        sim.main.theta[i] = (sim.main.theta[i] + (i < half ? 0.25 : -0.25) + Math.PI * 2) % (Math.PI * 2);
+                    }
+                    showToast(currentLang === 'en' ? `Cohesive zone (τ=${tau}s, σ=${sigma}): sync + small ±0.25 rad nudge.` : `ناحیه منسجم (τ=${tau}s, σ=${sigma}): همزمان + اغتشاش کوچک ±0.25 rad.`);
+                }
+            });
+
+            /* =====================================================================
+             * 8. M=20 ENSEMBLE BENCHMARK (FAST VS SLOW)
+             * ===================================================================== */
+            function runEnsembleM20() {
+                const M = 20;
+                const Tmax = 35.0;
+                const dt = 0.05;
+                const steps = Math.floor(Tmax / dt);
+                const J = sim.main.J;
+                const noise = Math.max(0.45, sim.main.noise);
+                const baseSeed = parseInt(document.getElementById('inputSeed').value, 10) || 42026;
+                const fastTimes = [], slowTimes = [];
+
+                for (let m = 0; m < M; m++) {
+                    const localRand = mulberry32(baseSeed + m * 997);
+                    const fEns = createEnsemble(sim.N, 0.20, J, noise, 'sync', null, null, localRand);
+                    const sEns = createEnsemble(sim.N, 2.50, J, noise, 'sync', fEns.theta, fEns.omega, localRand);
+                    const nVec = new Float64Array(sim.N + 1);
+                    for (let s = 0; s < steps; s++) {
+                        const t = s * dt;
+                        for (let i = 0; i <= sim.N; i++) nVec[i] = gaussianRandom(localRand);
+                        stepEnsemble(fEns, dt, nVec, t, sim.h2Weight);
+                        stepEnsemble(sEns, dt, nVec, t, sim.h2Weight);
+                        if (fEns.desyncTime !== null && sEns.desyncTime !== null) break;
+                    }
+                    fastTimes.push(fEns.desyncTime !== null ? fEns.desyncTime : Tmax);
+                    slowTimes.push(sEns.desyncTime !== null ? sEns.desyncTime : Tmax);
+                }
+
+                const stats = arr => {
+                    const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+                    const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mean) ** 2, 0) / arr.length);
+                    return { mean, sd };
+                };
+                const fSt = stats(fastTimes), sSt = stats(slowTimes);
+                document.getElementById('ensResultBox').classList.remove('hidden');
+                document.getElementById('ensFastText').textContent = `${fSt.mean.toFixed(1)} ± ${fSt.sd.toFixed(1)} s`;
+                document.getElementById('ensSlowText').textContent = `${sSt.mean.toFixed(1)} ± ${sSt.sd.toFixed(1)} s`;
+                document.getElementById('ensFastBar').style.width = `${Math.min(100, (fSt.mean / Tmax) * 100).toFixed(0)}%`;
+                document.getElementById('ensSlowBar').style.width = `${Math.min(100, (sSt.mean / Tmax) * 100).toFixed(0)}%`;
+                showToast(currentLang === 'en' ? 'M=20 Ensemble complete!' : 'آنسامبل M=20 تکمیل شد!');
+            }
+
+            /* =====================================================================
+             * 9. MAIN ANIMATION LOOP & UI METRICS UPDATE
+             * ===================================================================== */
+            function singleSimulationStep() {
+                const dt = sim.dt;
+                const sharedNoise = new Float64Array(sim.N + 1);
+                for (let i = 0; i <= sim.N; i++) sharedNoise[i] = gaussianRandom();
+
+                stepEnsemble(sim.main, dt, sharedNoise, sim.t, sim.h2Weight, sim.dragIdx, sim.dragAngle);
+                stepEnsemble(sim.raceFast, dt, sharedNoise, sim.t, sim.h2Weight);
+                stepEnsemble(sim.raceSlow, dt, sharedNoise, sim.t, sim.h2Weight);
+
+                const err = Math.hypot(sim.main.rawX - sim.main.filtX, sim.main.rawY - sim.main.filtY);
+                sim.histRaw.push(sim.main.rawX); sim.histRaw.shift();
+                sim.histFilt.push(sim.main.filtX); sim.histFilt.shift();
+                sim.histErr.push(err); sim.histErr.shift();
+
+                sim.t += dt;
+                sim.tickCount++;
+                updateScenario(dt);
+                updateAudioStep(sim.main);
+            }
+
+            function updateUIReadouts() {
+                if (!sim.main) return;
+                const m = sim.main;
+                const lam = computeTransverseLambda(m.tau, m.J);
+                const err = sim.histErr[HIST_LEN - 1];
+
+                document.getElementById('hdrOrderR1').textContent = m.R.toFixed(3);
+                document.getElementById('hdrOrderR2').textContent = m.R2.toFixed(3);
+                document.getElementById('hdrPhaseLag').textContent = m.phaseLag.toFixed(2);
+                document.getElementById('hdrLambda').textContent = lam.toFixed(3);
+                document.getElementById('hdrError').textContent = err.toFixed(3);
+                document.getElementById('hdrTime').textContent = `${sim.t.toFixed(1)}s`;
+
+                document.getElementById('mobR1').textContent = m.R.toFixed(2);
+                document.getElementById('mobR2').textContent = m.R2.toFixed(2);
+                document.getElementById('mobLambda').textContent = lam.toFixed(2);
+                document.getElementById('mobErr').textContent = err.toFixed(2);
+                document.getElementById('lblPhaseLagInline').textContent = `${m.phaseLag.toFixed(2)} rad`;
+
+                // Status pill
+                const pill = document.getElementById('regimeStatusPill');
+                if (m.R2 > 0.72 && m.R < 0.35) {
+                    pill.textContent = I18N[currentLang].statusCluster;
+                    pill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                } else if (m.R >= 0.55) {
+                    pill.textContent = I18N[currentLang].statusCohesive;
+                    pill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                } else {
+                    pill.textContent = I18N[currentLang].statusOsc;
+                    pill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+                }
+
+                // Force decomposition bar
+                const totF = m.lastF1 + m.lastF2 + m.lastFn || 1;
+                const p1 = Math.round((m.lastF1 / totF) * 100);
+                const p2 = Math.round((m.lastF2 / totF) * 100);
+                const pn = Math.max(0, 100 - p1 - p2);
+                document.getElementById('forcePct1').textContent = `${p1}%`;
+                document.getElementById('forcePct2').textContent = `${p2}%`;
+                document.getElementById('forcePctNoise').textContent = `${pn}%`;
+                document.getElementById('forceBar1').style.width = `${p1}%`;
+                document.getElementById('forceBar2').style.width = `${p2}%`;
+                document.getElementById('forceBarNoise').style.width = `${pn}%`;
+
+                // 4-harmonic spectrum
+                const specs = [m.R, m.R2, m.R3, m.R4];
+                specs.forEach((v, idx) => {
+                    document.getElementById(`specR${idx + 1}Val`).textContent = v.toFixed(2);
+                    document.getElementById(`specR${idx + 1}Bar`).style.width = `${(v * 100).toFixed(0)}%`;
+                });
+
+                // Tab 2 metrics
+                let mse = 0, hfVar = 0;
+                for (let i = 1; i < HIST_LEN; i++) {
+                    mse += sim.histErr[i] ** 2;
+                    hfVar += (sim.histFilt[i] - sim.histFilt[i - 1]) ** 2;
+                }
+                document.getElementById('metricMSE').textContent = (mse / HIST_LEN).toFixed(4);
+                document.getElementById('metricVar').textContent = ((hfVar / HIST_LEN) * 100).toFixed(3);
+                document.getElementById('metricStiff').textContent = `${Math.round(Math.min(100, Math.abs(m.J) * 35 / (0.4 + m.tau)))}%`;
+
+                // Tab 3 racers
+                if (sim.raceFast && sim.raceSlow) {
+                    document.getElementById('raceRFast').textContent = sim.raceFast.R.toFixed(2);
+                    document.getElementById('raceR2Fast').textContent = sim.raceFast.R2.toFixed(2);
+                    document.getElementById('survTimeFast').textContent = sim.raceFast.desyncTime !== null ? `Lost @ ${sim.raceFast.desyncTime.toFixed(1)}s` : 'Active';
+                    document.getElementById('raceRSlow').textContent = sim.raceSlow.R.toFixed(2);
+                    document.getElementById('raceR2Slow').textContent = sim.raceSlow.R2.toFixed(2);
+                    document.getElementById('survTimeSlow').textContent = sim.raceSlow.desyncTime !== null ? `Lost @ ${sim.raceSlow.desyncTime.toFixed(1)}s` : 'Active';
+                }
+            }
+
+            let stepAccumulator = 0;
+            function animate() {
+                if (sim.running) {
+                    stepAccumulator += sim.speed;
+                    const subSteps = Math.min(4, Math.floor(stepAccumulator));
+                    stepAccumulator -= subSteps;
+                    for (let k = 0; k < subSteps; k++) singleSimulationStep();
+                }
+
+                if (sim.activeTab === 'tab1') {
+                    drawPhaseCircle(canvases.circle, ctxs.circle, sim.main, false);
+                    drawR12Timeline();
+                    drawLambdaCurve();
+                } else if (sim.activeTab === 'tab2') {
+                    drawTimeSeries();
+                } else if (sim.activeTab === 'tab3') {
+                    drawPhaseCircle(canvases.raceFast, ctxs.raceFast, sim.raceFast, true);
+                    drawPhaseCircle(canvases.raceSlow, ctxs.raceSlow, sim.raceSlow, true);
+                    drawSurvival();
+                    drawPhaseMap();
+                }
+                updateUIReadouts();
+                requestAnimationFrame(animate);
+            }
+
+            /* =====================================================================
+             * 10. EVENT LISTENERS (CONTROLS, SLIDERS, MODALS, EXPORTS)
+             * ===================================================================== */
+            const togglePlay = () => { sim.running = !sim.running; syncPlayButtonsUI(); };
+            document.getElementById('btnPlayPause').addEventListener('click', togglePlay);
+            document.getElementById('mobPlayPause').addEventListener('click', togglePlay);
+            document.getElementById('btnStep').addEventListener('click', () => { sim.running = false; syncPlayButtonsUI(); singleSimulationStep(); });
+            document.getElementById('btnResetSync').addEventListener('click', () => resetAll('sync'));
+            document.getElementById('mobResetSync').addEventListener('click', () => resetAll('sync'));
+            document.getElementById('btnResetRand').addEventListener('click', () => resetAll('random'));
+            document.getElementById('btnResetRace').addEventListener('click', () => resetAll('sync'));
+            document.getElementById('btnShock').addEventListener('click', () => applyLocalizedShock());
+            document.getElementById('mobShock').addEventListener('click', () => applyLocalizedShock());
+
+            document.getElementById('sliderOmega0').addEventListener('input', e => {
+                sim.omega0 = parseFloat(e.target.value);
+                document.getElementById('valOmega0').textContent = sim.omega0.toFixed(2);
+                resampleAllOmegas();
+            });
+            document.querySelectorAll('.omega-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sim.omega0 = parseFloat(btn.dataset.omega);
+                    setSlider('sliderOmega0', sim.omega0, 'valOmega0', v => v.toFixed(2));
+                    document.querySelectorAll('.omega-preset-btn').forEach(b => {
+                        const active = b === btn;
+                        b.className = `omega-preset-btn px-1.5 py-0.5 rounded text-[9px] cursor-pointer ${active ? 'bg-cyan-500/25 text-cyan-200 font-bold' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}`;
+                    });
+                    resampleAllOmegas();
+                });
+            });
+            document.getElementById('sliderDeltaOmega').addEventListener('input', e => {
+                sim.deltaOmega = parseFloat(e.target.value);
+                document.getElementById('valDeltaOmega').textContent = sim.deltaOmega.toFixed(2);
+                resampleAllOmegas();
+            });
+            document.getElementById('selectFreqDist').addEventListener('change', e => {
+                sim.freqDist = e.target.value;
+                resampleAllOmegas();
+            });
+
+            document.getElementById('btnTwoCluster').addEventListener('click', applyTwoClusterKick);
+            document.getElementById('mobSplit').addEventListener('click', applyTwoClusterKick);
+
+            // Reset All Parameters & System to Clean Defaults
+            function resetAllDefaults() {
+                stopScenario();
+                setSlider('sliderJ', -1.50, 'valJ', v => v.toFixed(2));
+                setSlider('sliderTau', 1.10, 'valTau', v => `${v.toFixed(2)} s`);
+                setSlider('sliderH2', 1.20, 'valH2', v => v.toFixed(2));
+                setSlider('sliderNoise', 0.08, 'valNoise', v => v.toFixed(2));
+                setSlider('sliderRho', 0.00, 'valRho', v => v.toFixed(2));
+                setSlider('sliderOmega0', 2.00, 'valOmega0', v => v.toFixed(2));
+                setSlider('sliderDeltaOmega', 0.10, 'valDeltaOmega', v => v.toFixed(2));
+                setSlider('sliderShock', 1.57, 'valShock', v => `${v.toFixed(2)} rad`);
+                document.getElementById('selectFreqDist').value = 'uniform';
+                document.getElementById('selectShockCount').value = '1';
+                document.getElementById('presetSelect').value = '';
+
+                sim.h2Weight = 1.20;
+                sim.rho = 0.00;
+                sim.omega0 = 2.00;
+                sim.deltaOmega = 0.10;
+                sim.freqDist = 'uniform';
+                sim.shockStrength = 1.57;
+                sim.speed = 1.0;
+                sim.running = true;
+
+                document.querySelectorAll('.speed-btn').forEach(b => {
+                    const active = parseFloat(b.dataset.speed) === 1.0;
+                    b.className = `speed-btn px-1.5 py-1 rounded cursor-pointer ${active ? 'bg-cyan-500/25 text-cyan-200 font-bold' : 'text-slate-400 hover:text-slate-200'}`;
+                });
+                document.querySelectorAll('.omega-preset-btn').forEach(b => {
+                    const active = parseFloat(b.dataset.omega) === 2.0;
+                    b.className = `omega-preset-btn px-1.5 py-0.5 rounded text-[9px] cursor-pointer ${active ? 'bg-cyan-500/25 text-cyan-200 font-bold' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}`;
+                });
+
+                setViewMode('circle');
+                switchTab('tab1');
+                resetAll('sync');
+                syncPlayButtonsUI();
+                showToast(currentLang === 'en' ? 'All parameters restored to defaults!' : 'تمام پارامترها به حالت پیش‌فرض بازنشانی شدند!');
+            }
+            document.getElementById('btnResetDefaults').addEventListener('click', resetAllDefaults);
+
+            document.getElementById('btnScenA').addEventListener('click', () => startScenario('A'));
+            document.getElementById('btnScenB').addEventListener('click', () => startScenario('B'));
+            document.getElementById('btnScenC').addEventListener('click', () => startScenario('C'));
+            document.getElementById('btnStopScenario').addEventListener('click', stopScenario);
+
+            document.getElementById('mobToggleDrawer').addEventListener('click', () => {
+                document.getElementById('controlsDrawer').classList.toggle('hidden');
+                resizeAllCanvases();
+            });
+            document.getElementById('btnToggleRepro').addEventListener('click', () => {
+                const body = document.getElementById('reproBody');
+                body.classList.toggle('hidden');
+                document.getElementById('reproChevron').textContent = body.classList.contains('hidden') ? '▾' : '▴';
+            });
+            document.getElementById('btnRandSeed').addEventListener('click', () => {
+                document.getElementById('inputSeed').value = Math.floor(Math.random() * 999999);
+            });
+            document.getElementById('btnRunEnsemble').addEventListener('click', runEnsembleM20);
+            document.getElementById('langToggleBtn').addEventListener('click', () => applyLanguage(currentLang === 'en' ? 'fa' : 'en'));
+
+            // Help Modal Controls
+            const helpModal = document.getElementById('helpModal');
+            document.getElementById('btnHelpModal').addEventListener('click', () => helpModal.classList.remove('hidden'));
+            document.getElementById('btnCloseHelp').addEventListener('click', () => helpModal.classList.add('hidden'));
+            helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
+            document.querySelectorAll('.help-test-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.runTest;
+                    helpModal.classList.add('hidden');
+                    if (id === '1') startScenario('A');
+                    else if (id === '2') {
+                        document.getElementById('presetSelect').value = 'base_golden';
+                        document.getElementById('presetSelect').dispatchEvent(new Event('change'));
+                    } else if (id === '3') startScenario('B');
+                    else if (id === '4') startScenario('C');
+                    else if (id === '5') {
+                        switchTab('tab3');
+                        showToast(currentLang === 'en' ? 'Click any zone on the Phase Map below!' : 'روی هر ناحیه از نقشه فازی پایین کلیک کنید!');
+                    } else if (id === '6') {
+                        stopScenario();
+                        switchTab('tab1');
+                        setSlider('sliderJ', -1.80, 'valJ', v => v.toFixed(2));
+                        setSlider('sliderTau', 0.25, 'valTau', v => `${v.toFixed(2)} s`);
+                        setSlider('sliderH2', 1.80, 'valH2', v => v.toFixed(2));
+                        setSlider('sliderNoise', 0.35, 'valNoise', v => v.toFixed(2));
+                        setSlider('sliderRho', 1.00, 'valRho', v => v.toFixed(2));
+                        sim.h2Weight = 1.80;
+                        sim.rho = 1.00;
+                        resetAll('sync');
+                        applyTwoClusterKick();
+                        showToast(currentLang === 'en'
+                            ? 'Common colored OU noise (ρ=1, σ=0.35) on 2-cluster state: stays locked!'
+                            : 'نویز رنگی مشترک (ρ=1, σ=0.35) روی حالت دوخوشه‌ای: قفل باقی می‌ماند!');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+            // Sliders
+            document.getElementById('sliderJ').addEventListener('input', e => {
+                const v = parseFloat(e.target.value);
+                document.getElementById('valJ').textContent = v.toFixed(2);
+                sim.main.J = sim.raceFast.J = sim.raceSlow.J = v;
+                updateLiveNote();
+            });
+            document.getElementById('sliderTau').addEventListener('input', e => {
+                const v = parseFloat(e.target.value);
+                document.getElementById('valTau').textContent = `${v.toFixed(2)} s`;
+                sim.main.tau = v;
+                updateLiveNote();
+            });
+            document.getElementById('sliderH2').addEventListener('input', e => {
+                const v = parseFloat(e.target.value);
+                sim.h2Weight = v;
+                document.getElementById('valH2').textContent = v.toFixed(2);
+            });
+            document.getElementById('sliderNoise').addEventListener('input', e => {
+                const v = parseFloat(e.target.value);
+                document.getElementById('valNoise').textContent = v.toFixed(2);
+                sim.main.noise = sim.raceFast.noise = sim.raceSlow.noise = v;
+                updateLiveNote();
+            });
+            document.getElementById('sliderRho').addEventListener('input', e => {
+                const v = parseFloat(e.target.value);
+                sim.rho = v;
+                document.getElementById('valRho').textContent = v.toFixed(2);
+                updateLiveNote();
+            });
+            document.getElementById('sliderShock').addEventListener('input', e => {
+                const v = parseFloat(e.target.value);
+                sim.shockStrength = v;
+                document.getElementById('valShock').textContent = `${v.toFixed(2)} rad`;
+            });
+
+            // View Toggle: Phase Circle <-> Boat Crew
+            const setViewMode = mode => {
+                sim.viewMode = mode;
+                const bC = document.getElementById('btnViewCircle');
+                const bB = document.getElementById('btnViewBoat');
+                bC.className = `px-2 py-0.5 rounded-md font-semibold cursor-pointer ${mode === 'circle' ? 'bg-cyan-500/25 text-cyan-200' : 'text-slate-400 hover:text-slate-200'}`;
+                bB.className = `px-2 py-0.5 rounded-md font-semibold cursor-pointer ${mode === 'boat' ? 'bg-cyan-500/25 text-cyan-200' : 'text-slate-400 hover:text-slate-200'}`;
+            };
+            document.getElementById('btnViewCircle').addEventListener('click', () => setViewMode('circle'));
+            document.getElementById('btnViewBoat').addEventListener('click', () => setViewMode('boat'));
+
+            // Presentation Mode Toggle
+            document.getElementById('btnPresentMode').addEventListener('click', () => {
+                sim.presentMode = !sim.presentMode;
+                const drawer = document.getElementById('controlsDrawer');
+                const main = document.getElementById('mainWorkspace');
+                if (sim.presentMode) {
+                    drawer.classList.add('lg:hidden');
+                    main.classList.remove('lg:col-span-9');
+                    main.classList.add('lg:col-span-12');
+                } else {
+                    drawer.classList.remove('lg:hidden');
+                    main.classList.remove('lg:col-span-12');
+                    main.classList.add('lg:col-span-9');
+                }
+                setTimeout(resizeAllCanvases, 60);
+            });
+
+            // Speed Multiplier Buttons (0.5x / 1x / 2x)
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sim.speed = parseFloat(btn.dataset.speed) || 1.0;
+                    document.querySelectorAll('.speed-btn').forEach(b => {
+                        const active = b === btn;
+                        b.className = `speed-btn px-1.5 py-1 rounded cursor-pointer ${active ? 'bg-cyan-500/25 text-cyan-200 font-bold' : 'text-slate-400 hover:text-slate-200'}`;
+                    });
+                });
+            });
+
+            // Categorized Presets
+            const PRESETS = {
+                base_sync:   { J: -1.5, tau: 1.10, h2: 1.00, noise: 0.06, tab: 'tab1', split: false },
+                base_golden: { J: -1.5, tau: 1.10, h2: 1.20, noise: 0.08, tab: 'tab1', split: false },
+                base_fast:   { J: -1.5, tau: 0.20, h2: 1.20, noise: 0.10, tab: 'tab1', split: false },
+                base_slow:   { J: -1.5, tau: 2.50, h2: 1.20, noise: 0.10, tab: 'tab1', split: false },
+                exp_split:   { J: -1.8, tau: 0.15, h2: 2.00, noise: 0.04, tab: 'tab1', split: true },
+                exp_pred:    { J: -1.5, tau: 1.80, h2: 0.80, noise: 0.18, tab: 'tab2', split: false },
+                exp_noise:   { J: -1.5, tau: 1.10, h2: 1.00, noise: 0.65, tab: 'tab3', split: false },
+                fig2:        { J: -1.6, tau: 1.10, h2: 1.35, noise: 0.20, tab: 'tab1', split: false },
+                fig3:        { J: -2.1, tau: 0.12, h2: 2.20, noise: 0.03, tab: 'tab1', split: true }
+            };
+            document.getElementById('presetSelect').addEventListener('change', e => {
+                const p = PRESETS[e.target.value];
+                if (!p) return;
+                setSlider('sliderJ', p.J, 'valJ', v => v.toFixed(2));
+                setSlider('sliderTau', p.tau, 'valTau', v => `${v.toFixed(2)} s`);
+                setSlider('sliderH2', p.h2, 'valH2', v => v.toFixed(2));
+                setSlider('sliderNoise', p.noise, 'valNoise', v => v.toFixed(2));
+                sim.h2Weight = p.h2;
+                switchTab(p.tab);
+                resetAll('sync');
+                if (p.split) applyTwoClusterKick();
+            });
+
+            // Exports
+            function downloadFile(name, text, mime) {
+                const blob = new Blob([text], { type: mime });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = name;
+                document.body.appendChild(a); a.click();
+                document.body.removeChild(a); URL.revokeObjectURL(url);
+                showToast(currentLang === 'en' ? `Exported ${name}` : `ذخیره شد: ${name}`);
+            }
+
+            function buildConfigPayload() {
+                return {
+                    seed: parseInt(document.getElementById('inputSeed').value, 10) || 42026,
+                    time: Number(sim.t.toFixed(3)),
+                    params: { N: sim.N, J: sim.main.J, tau: sim.main.tau, h2: sim.h2Weight, noise: sim.main.noise, rho: sim.rho, shockStrength: sim.shockStrength },
+                    metrics: { R1: Number(sim.main.R.toFixed(4)), R2: Number(sim.main.R2.toFixed(4)), lambdaPerp: Number(computeTransverseLambda(sim.main.tau, sim.main.J).toFixed(4)) }
+                };
+            }
+
+            document.getElementById('btnExportCSV').addEventListener('click', () => {
+                let csv = 'index,R1_sync,R2_two_cluster,raw_M,filtered_F\n';
+                for (let i = 0; i < HIST_LEN; i++) {
+                    csv += `${i},${sim.main.histR[i].toFixed(5)},${sim.main.histR2[i].toFixed(5)},${sim.histRaw[i].toFixed(5)},${sim.histFilt[i].toFixed(5)}\n`;
+                }
+                downloadFile('oscillators_timeseries.csv', csv, 'text/csv');
+            });
+
+            document.getElementById('btnExportJSON').addEventListener('click', () => {
+                downloadFile('oscillators_state.json', JSON.stringify(buildConfigPayload(), null, 2), 'application/json');
+            });
+
+            document.getElementById('btnCopyConfig').addEventListener('click', () => {
+                const ta = document.createElement('textarea');
+                ta.value = JSON.stringify(buildConfigPayload(), null, 2);
+                document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); } catch (_) {}
+                document.body.removeChild(ta);
+                showToast(currentLang === 'en' ? 'Config JSON copied to clipboard!' : 'تنظیمات در حافظه کپی شد!');
+            });
+
+            document.getElementById('btnExportSVG').addEventListener('click', () => {
+                const W = 720, H = 260, padL = 46, padR = 20, padT = 30, padB = 34;
+                const pw = W - padL - padR, ph = H - padT - padB;
+                const pts = arr => arr.map((v, i) => `${(padL + (i / (HIST_LEN - 1)) * pw).toFixed(1)},${(padT + (1 - v) * ph).toFixed(1)}`).join(' ');
+                const markers = sim.eventMarkers.map(ev => {
+                    const age = sim.tickCount - ev.tick;
+                    if (age < 0 || age >= HIST_LEN) return '';
+                    const x = (padL + ((HIST_LEN - 1 - age) / (HIST_LEN - 1)) * pw).toFixed(1);
+                    const c = ev.type === 'split' ? '#f43f5e' : '#f59e0b';
+                    return `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + ph}" stroke="${c}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+                }).join('');
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#050811;font-family:monospace">
+                    <text x="${padL}" y="18" fill="#e2e8f0" font-size="12">R₁ / R₂ Timeline (J=${sim.main.J.toFixed(2)}, τ=${sim.main.tau.toFixed(2)}s, h₂=${sim.h2Weight.toFixed(2)}, σ=${sim.main.noise.toFixed(2)})</text>
+                    <rect x="${padL}" y="${padT}" width="${pw}" height="${ph}" fill="none" stroke="#1e293b"/>
+                    ${markers}
+                    <polyline fill="none" stroke="#22d3ee" stroke-width="2" points="${pts(sim.main.histR)}"/>
+                    <polyline fill="none" stroke="#f59e0b" stroke-width="2" points="${pts(sim.main.histR2)}"/>
+                    <text x="${padL}" y="${H - 10}" fill="#22d3ee" font-size="11">— R₁ (Sync)</text>
+                    <text x="${padL + 110}" y="${H - 10}" fill="#f59e0b" font-size="11">— R₂ (2-Cluster)</text>
+                </svg>`;
+                downloadFile('r1_r2_timeline.svg', svg, 'image/svg+xml');
+            });
+
+            // Boot immediately on load
+            window.addEventListener('load', () => {
+                resetAll('sync');
+                applyLanguage('en');
+                resizeAllCanvases();
+                requestAnimationFrame(animate);
+            });
+        })();
+    </script>
+</body>
+</html>
